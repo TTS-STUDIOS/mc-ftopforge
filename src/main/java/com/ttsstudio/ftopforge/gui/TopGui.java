@@ -92,7 +92,7 @@ public class TopGui {
         UUID leader = s.leaderUuid() != null ? safeUuid(s.leaderUuid()) : null;
         ItemStack stack = leader != null
                 ? skullCache.getOrFetch(leader, s.leaderName())
-                : new ItemStack(Material.SKULL_ITEM, 1, (short) 3);
+                : SkullCache.newHead();
         ItemMeta meta = stack.getItemMeta();
         if (meta != null) {
             meta.setDisplayName(msg.get("gui.top.skull.name",

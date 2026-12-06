@@ -2,6 +2,12 @@
 
 All notable changes to FTopForge are documented here.
 
+## [1.3.2] — 2026-12-08
+
+### Fixed
+- **Top and breakdown menus failed to open on 1.13+ servers** (`NoSuchFieldError: SKULL_ITEM`): the player head is now PLAYER_HEAD on modern versions and SKULL_ITEM only on 1.8-1.12.
+- **Leader heads kept Steve on Paper 1.21**: the skin an online player carries is now read and applied through Paper's PlayerProfile API, so the remembered skin of an offline leader shows.
+
 ## [1.3.1] — 2026-12-06
 
 ### Fixed

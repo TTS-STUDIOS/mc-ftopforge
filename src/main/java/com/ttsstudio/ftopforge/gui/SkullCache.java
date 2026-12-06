@@ -92,8 +92,54 @@ public class SkullCache {
         if (fresh != null) {
             return applyTexture(buildBaseSkull(name), uuid, name, fresh.textureValue);
         }
+        // Cracked/SkinsRestorer players have no Mojang profile: use the skin the online player carries
+        String live = textureOfOnline(uuid);
+        if (live != null) {
+            remember(uuid, live);
+            return applyTexture(buildBaseSkull(name), uuid, name, live);
+        }
         enqueueFetch(uuid, name);
         return buildBaseSkull(name);
+    }
+
+    /** Stores the texture an online player carries (call on join: SkinsRestorer has applied it by then). */
+    public void remember(org.bukkit.entity.Player p) {
+        String tex = textureOfProfile(p);
+        if (tex != null) remember(p.getUniqueId(), tex);
+    }
+
+    private void remember(UUID uuid, String tex) {
+        long now = clock.nowMs();
+        synchronized (this) {
+            Cached c = memory.get(uuid);
+            if (c != null && c.textureValue.equals(tex) && (now - c.fetchedAt) < ttlMs / 2) return;
+            memory.put(uuid, new Cached(tex, now));
+        }
+        final UUID u = uuid; final String t = tex;
+        Bukkit.getScheduler().runTaskAsynchronously(plugin, new Runnable() {
+            public void run() {
+                try { dao.put(u, t, clock.nowMs()); } catch (Throwable ignored) { }
+            }
+        });
+    }
+
+    private String textureOfOnline(UUID uuid) {
+        if (plugin == null) return null;
+        org.bukkit.entity.Player p = Bukkit.getPlayer(uuid);
+        return p == null ? null : textureOfProfile(p);
+    }
+
+    private static String textureOfProfile(org.bukkit.entity.Player p) {
+        try {
+            Object profile = p.getClass().getMethod("getProfile").invoke(p);
+            Object props = profile.getClass().getMethod("getProperties").invoke(profile);
+            Object col = props.getClass().getMethod("get", Object.class).invoke(props, "textures");
+            for (Object prop : (Iterable<?>) col) {
+                Object v = prop.getClass().getMethod("getValue").invoke(prop);
+                if (v != null) return v.toString();
+            }
+        } catch (Throwable ignored) { }
+        return null;
     }
 
     private ItemStack buildBaseSkull(String name) {

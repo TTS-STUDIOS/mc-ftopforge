@@ -173,6 +173,16 @@ public class FTopForgePlugin extends JavaPlugin {
                 int purged = skullCache.purgeExpired();
                 if (purged > 0) getLogger().info("SkullCache: purged " + purged + " expired rows.");
 
+                final SkullCache heads = skullCache;
+                Bukkit.getPluginManager().registerEvents(new org.bukkit.event.Listener() {
+                    @org.bukkit.event.EventHandler(priority = org.bukkit.event.EventPriority.MONITOR)
+                    public void onJoin(final org.bukkit.event.player.PlayerJoinEvent e) {
+                        // 2 s later: SkinsRestorer applies its skin right after join
+                        Bukkit.getScheduler().runTaskLater(FTopForgePlugin.this, new Runnable() {
+                            public void run() { if (e.getPlayer().isOnline()) heads.remember(e.getPlayer()); }
+                        }, 40L);
+                    }
+                }, this);
                 TopGui topGui = new TopGui(topCache, skullCache, messages, recalcRunner, cfg.getConfigurationSection("gui"));
                 BreakdownGui breakdownGui = new BreakdownGui(topCache, skullCache, messages, cfg.getConfigurationSection("gui"));
                 this.guiManager = new GuiManager(this, topGui, breakdownGui, topCache);

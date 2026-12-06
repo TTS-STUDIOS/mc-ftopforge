@@ -2,6 +2,11 @@
 
 All notable changes to FTopForge are documented here.
 
+## [Unreleased]
+
+### Fixed
+- **Faction leaders without a Mojang account (offline mode, SkinsRestorer) showed a Steve head in the top menu.** The plugin now keeps the skin the player carries when they join and uses it when the menu opens, so the real skin shows with no request to Mojang.
+
 ## [1.3.0] - 2026-11-13
 
 ### Added

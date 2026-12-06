@@ -130,6 +130,16 @@ public class SkullCache {
     }
 
     private static String textureOfProfile(org.bukkit.entity.Player p) {
+        // Paper API first (1.18+): authlib 6 turned GameProfile into a record without getProperties()
+        try {
+            Object pp = p.getClass().getMethod("getPlayerProfile").invoke(p);
+            for (Object prop : (Iterable<?>) pp.getClass().getMethod("getProperties").invoke(pp)) {
+                Object n = prop.getClass().getMethod("getName").invoke(prop);
+                Object v = prop.getClass().getMethod("getValue").invoke(prop);
+                if ("textures".equals(n) && v != null) return v.toString();
+            }
+            return null;
+        } catch (Throwable ignored) { }
         try {
             Object profile = p.getClass().getMethod("getProfile").invoke(p);
             Object props = profile.getClass().getMethod("getProperties").invoke(profile);
@@ -142,10 +152,16 @@ public class SkullCache {
         return null;
     }
 
+    /** Player head on every version: PLAYER_HEAD (1.13+) or SKULL_ITEM data 3 (1.8-1.12). */
+    @SuppressWarnings("deprecation")
+    static ItemStack newHead() {
+        Material modern = Material.getMaterial("PLAYER_HEAD");
+        if (modern != null) return new ItemStack(modern);
+        return new ItemStack(Material.getMaterial("SKULL_ITEM"), 1, (short) 3);
+    }
+
     private ItemStack buildBaseSkull(String name) {
-        // SKULL_ITEM with data value 3 = player head (1.8 API)
-        @SuppressWarnings("deprecation")
-        ItemStack stack = new ItemStack(Material.SKULL_ITEM, 1, (short) 3);
+        ItemStack stack = newHead();
         SkullMeta meta = (SkullMeta) stack.getItemMeta();
         if (meta != null && name != null) {
             meta.setDisplayName(name);
@@ -158,6 +174,10 @@ public class SkullCache {
         try {
             SkullMeta meta = (SkullMeta) stack.getItemMeta();
             if (meta == null) return stack;
+            if (applyPaperProfile(meta, uuid, name, textureValue)) {
+                stack.setItemMeta(meta);
+                return stack;
+            }
             Class<?> gpClass = Class.forName("com.mojang.authlib.GameProfile");
             Object profile = gpClass.getConstructor(UUID.class, String.class).newInstance(uuid, name);
             Class<?> propClass = Class.forName("com.mojang.authlib.properties.Property");
@@ -177,6 +197,21 @@ public class SkullCache {
                     "SkullCache.applyTexture failed for " + uuid + ": " + t.getClass().getSimpleName() + " " + t.getMessage());
         }
         return stack;
+    }
+
+    /** Paper 1.18+: PlayerProfile + SkullMeta#setPlayerProfile, by reflection (compiled against 1.8). */
+    private static boolean applyPaperProfile(SkullMeta meta, UUID uuid, String name, String textureValue) {
+        try {
+            Object pp = Bukkit.class.getMethod("createProfile", UUID.class, String.class).invoke(null, uuid, name);
+            Class<?> propClass = Class.forName("com.destroystokyo.paper.profile.ProfileProperty");
+            Object prop = propClass.getConstructor(String.class, String.class).newInstance("textures", textureValue);
+            Class.forName("com.destroystokyo.paper.profile.PlayerProfile").getMethod("setProperty", propClass).invoke(pp, prop);
+            Class<?> ppClass = Class.forName("com.destroystokyo.paper.profile.PlayerProfile");
+            SkullMeta.class.getMethod("setPlayerProfile", ppClass).invoke(meta, pp);
+            return true;
+        } catch (Throwable t) {
+            return false;
+        }
     }
 
     private void enqueueFetch(final UUID uuid, final String name) {

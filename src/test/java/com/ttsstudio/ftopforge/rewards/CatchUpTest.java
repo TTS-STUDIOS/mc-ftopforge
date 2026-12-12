@@ -38,9 +38,7 @@ class CatchUpTest {
 
     @Test
     void firstRun_lastPayoutAtZero_noCatchUp() throws Exception {
-        // ftf_meta is empty -> no last_payout_at present
         assertFalse(svc.shouldCatchUp(System.currentTimeMillis()));
-        // Explicit 0 also should not trigger
         metaDao.putLong("last_payout_at", 0L);
         assertFalse(svc.shouldCatchUp(System.currentTimeMillis()));
     }

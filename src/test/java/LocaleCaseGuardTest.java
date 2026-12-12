@@ -10,11 +10,6 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/**
- * toLowerCase()/toUpperCase() without a Locale follow the machine language:
- * on a Turkish server "DIAMOND".toLowerCase() gives "dıamond" and lookups break.
- * Java 8 on purpose: this plugin compiles with release 8.
- */
 class LocaleCaseGuardTest {
 
     @Test

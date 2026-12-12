@@ -58,7 +58,6 @@ class ForensicsDaoTest {
         List<ForensicsEvent> page2 = dao.queryByFaction("facA", null, false, 2, 10);
         assertEquals(5, page2.size());
 
-        // page 0 should contain the most recent (highest ts) since we order by ts DESC
         assertTrue(page0.get(0).ts > page1.get(0).ts);
     }
 

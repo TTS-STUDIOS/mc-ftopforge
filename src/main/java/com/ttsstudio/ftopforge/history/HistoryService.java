@@ -21,7 +21,6 @@ public final class HistoryService {
         this.cleanupOnRecalc = cleanupOnRecalc;
     }
 
-    /** Suscriptor a RecalcRunner.FinishCallback. */
     public void onRecalcFinished(long recalcId, long finishedAt, List<FactionSnapshot> orderedTop) {
         if (orderedTop == null || orderedTop.isEmpty()) return;
         List<HistoryPoint> top10 = new ArrayList<>();

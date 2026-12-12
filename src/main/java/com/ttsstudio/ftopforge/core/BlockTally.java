@@ -11,7 +11,6 @@ import java.lang.invoke.MethodType;
 import java.util.EnumMap;
 import java.util.Map;
 
-/** Counts every priced block in a chunk, tile entity or not. Bedrock never counts: it is the world floor. */
 public final class BlockTally {
 
     public interface Blocks {
@@ -28,7 +27,6 @@ public final class BlockTally {
 
     private BlockTally() {}
 
-    /** Material -> count for every block with a price; empty sections are skipped. */
     public static Map<Material, Integer> count(Blocks blocks, int minY, int maxY, Prices prices) {
         Map<Material, Integer> out = new EnumMap<>(Material.class);
         Map<Material, Boolean> priced = new EnumMap<>(Material.class);
@@ -50,7 +48,6 @@ public final class BlockTally {
         return out;
     }
 
-    /** Reads the chunk through a snapshot; null if this server cannot. Main thread only. */
     public static Map<Material, Integer> count(Chunk chunk, Prices prices) {
         try {
             final ChunkSnapshot snap = chunk.getChunkSnapshot(false, false, false);

@@ -10,18 +10,6 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/**
- * El candado del punto decimal.
- *
- * <p>Un {@code String.format} sin Locale usa el idioma DE LA MAQUINA: el mismo jar
- * escribe "1,234,567" en un servidor ingles y "1.234.567" en uno espanol, y el /ftop
- * es una lista de dinero. Los plugins hablan ingles entero, asi que el numero tiene
- * que salir siempre igual. Se destapo el 21/9/2026 leyendo la barra de accion que
- * recibe el cliente: HudForge pintaba "tps 20,0".
- *
- * <p>Se arregla poniendo {@code java.util.Locale.ROOT} como primer argumento.
- * Escrito en Java 8 a proposito: este plugin es de 1.8.8 y compila con release 8.
- */
 class LocaleGuardTest {
 
     @Test

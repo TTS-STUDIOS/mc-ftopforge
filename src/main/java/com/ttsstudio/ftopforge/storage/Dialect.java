@@ -127,7 +127,7 @@ public enum Dialect {
                     ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4";
         }
         @Override public String skullCacheIndexDdl() {
-            return ""; // MySQL has INDEX inline in the CREATE TABLE above
+            return "";
         }
         @Override public String historyDdl() {
             return "CREATE TABLE IF NOT EXISTS ftf_history (" +

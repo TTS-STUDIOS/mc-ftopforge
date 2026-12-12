@@ -81,7 +81,6 @@ class SkullCacheDaoTest {
         }
         List<SkullCacheRow> rows = dao.loadWarmup(5);
         assertEquals(5, rows.size());
-        // sorted desc by fetched_at => first row has fetched_at = 900 (v9)
         assertEquals("v9", rows.get(0).textureValue);
         assertEquals(900L, rows.get(0).fetchedAt);
     }

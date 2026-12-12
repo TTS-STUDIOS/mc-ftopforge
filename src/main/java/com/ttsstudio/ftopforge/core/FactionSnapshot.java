@@ -60,12 +60,10 @@ public final class FactionSnapshot {
         this.calculatedAt = o.calculatedAt;
     }
 
-    /** Same worth, current name and leader (a rename or a new leader since the recalculation). */
     public FactionSnapshot withIdentity(String name, String leaderUuid, String leaderName) {
         return new FactionSnapshot(this, name, leaderUuid, leaderName);
     }
 
-    // getters
     public String factionId() { return factionId; }
     public String factionName() { return factionName; }
     public String leaderUuid() { return leaderUuid; }

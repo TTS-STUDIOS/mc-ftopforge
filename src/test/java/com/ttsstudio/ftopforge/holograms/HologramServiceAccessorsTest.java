@@ -43,7 +43,6 @@ class HologramServiceAccessorsTest {
 
         assertFalse(svc.isRunning(), "fresh service should not be running");
 
-        // forceRefresh on a non-running service must be a no-op (no engine.update call, no NPE).
         svc.forceRefresh();
         Mockito.verifyNoInteractions(engine);
     }

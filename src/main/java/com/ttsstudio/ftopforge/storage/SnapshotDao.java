@@ -61,11 +61,6 @@ public class SnapshotDao {
         }
     }
 
-    /** Minimal hand-rolled JSON serializer for Map<String, Integer> (no Gson dep). */
-    /**
-     * The rows written by the newest recalculation. Older rows belong to
-     * factions that no longer exist and are left out.
-     */
     public java.util.List<FactionSnapshot> loadLatest() throws SQLException {
         java.util.List<FactionSnapshot> out = new java.util.ArrayList<>();
         String sql = "SELECT faction_id, faction_name, leader_uuid, leader_name, chunks_value, "

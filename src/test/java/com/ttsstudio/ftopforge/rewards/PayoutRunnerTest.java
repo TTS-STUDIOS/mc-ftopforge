@@ -18,7 +18,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class PayoutRunnerTest {
 
-    /** No-op SeasonService that doesn't touch DB. */
     private static SeasonService stubSeasonService() {
         return new SeasonService((MetaDao) null, (SeasonsDao) null) {
             @Override

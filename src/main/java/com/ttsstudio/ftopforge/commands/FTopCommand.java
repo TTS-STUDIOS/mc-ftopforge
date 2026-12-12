@@ -34,7 +34,6 @@ public class FTopCommand implements CommandExecutor {
         this.flag = flag == null ? "auto" : flag.toLowerCase(java.util.Locale.ROOT);
     }
 
-    /** Pure-logic routing decision. Page-1 vs page-2 distinction is for test coverage of the boundary. */
     public static Route decide(String[] args, boolean isPlayer, String flag) {
         boolean wantGui;
         int parsedPage = 1;
@@ -46,7 +45,7 @@ public class FTopCommand implements CommandExecutor {
             wantGui = false;
             if (args.length > 1) parsedPage = parsePage(args[1]);
         } else if (args.length > 0) {
-            wantGui = false; // numeric page implicit chat (legacy)
+            wantGui = false;
             parsedPage = parsePage(args[0]);
         } else {
             if (!isPlayer) {
@@ -96,10 +95,8 @@ public class FTopCommand implements CommandExecutor {
                 guiManager.openTop((Player) sender, page);
                 return true;
             }
-            // GUI requested but module disabled; fall through to chat
         }
 
-        // Chat fallback (legacy Custom 7 behavior)
         int pages = (int) Math.ceil((double) total / perPage);
         if (page > pages) page = pages;
         int from = (page - 1) * perPage;

@@ -6,16 +6,6 @@ import org.bukkit.World;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * Caches {@code (world, chunkX, chunkZ) → factionId} lookups for the forensics
- * listener. Backed by an access-order {@link LinkedHashMap} with TTL eviction
- * on read and a hard ceiling enforced by {@code removeEldestEntry}.
- *
- * <p>Why a cache: every BlockPlace/BlockBreak in a claimed chunk would
- * otherwise hit the Factions {@code Board} singleton on the main thread. The
- * cache is keyed by chunk, so a single player mining/placing in one spot is
- * served from memory after the first lookup.
- */
 public final class FactionsClaimResolver {
 
     private static final long TTL_MS = 30_000L;

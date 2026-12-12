@@ -14,7 +14,6 @@ public class RecalcDao {
         this.repo = repo;
     }
 
-    /** Insert a new in-flight recalc row, return its id. */
     public long startNew() throws SQLException {
         try (Connection c = repo.connection();
              PreparedStatement ps = c.prepareStatement(
@@ -41,7 +40,6 @@ public class RecalcDao {
         }
     }
 
-    /** Sets finished_at on any in-flight rows (called on plugin enable to recover from crashes). */
     public int markStaleAsAborted() throws SQLException {
         try (Connection c = repo.connection();
              PreparedStatement ps = c.prepareStatement(

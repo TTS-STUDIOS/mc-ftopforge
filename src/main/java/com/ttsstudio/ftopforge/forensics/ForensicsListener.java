@@ -11,14 +11,6 @@ import org.bukkit.event.block.BlockPlaceEvent;
 
 import java.util.Set;
 
-/**
- * Bukkit listener that observes whitelisted block place/break events in
- * claimed chunks and enqueues them on the {@link ForensicsBatchWriter}.
- *
- * <p>The decision logic lives in {@link ForensicsListenerFilter} so it can be
- * unit-tested without a Bukkit runtime — this class is just the plumbing that
- * pulls inputs out of the events.
- */
 public final class ForensicsListener implements Listener {
 
     private final Set<String> whitelist;

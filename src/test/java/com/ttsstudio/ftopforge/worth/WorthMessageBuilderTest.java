@@ -11,7 +11,7 @@ class WorthMessageBuilderTest {
     void buildFullMessage_includesMaterialAmountUnitTotal() {
         WorthQuery.Result r = new WorthQuery.Result("DIAMOND_BLOCK", 500L, 32_000L, 64, false);
         List<String> lines = WorthMessageBuilder.build(r);
-        assertEquals(3, lines.size());  // no notListed line
+        assertEquals(3, lines.size());
         assertTrue(lines.get(0).contains("DIAMOND_BLOCK"));
         assertTrue(lines.get(0).contains("64"));
         assertTrue(lines.get(1).contains("500"));

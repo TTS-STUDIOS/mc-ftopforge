@@ -2,7 +2,7 @@ package com.ttsstudio.ftopforge.meta;
 
 public final class RuntimeState {
     public boolean guiEnabled;
-    public String holoEngineName;   // "DH" | "HD" | null
+    public String holoEngineName;
     public boolean discordEnabled;
     public boolean papiRegistered;
     public boolean historyEnabled;

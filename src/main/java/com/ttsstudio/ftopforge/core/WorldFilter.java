@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
-/** Worlds whose claims are left out of the worth calculation (case-insensitive). */
 public final class WorldFilter {
 
     public static final WorldFilter NONE = new WorldFilter(Collections.emptyList());

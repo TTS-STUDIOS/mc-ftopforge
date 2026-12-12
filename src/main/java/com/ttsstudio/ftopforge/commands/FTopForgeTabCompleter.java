@@ -33,7 +33,6 @@ public final class FTopForgeTabCompleter implements TabCompleter {
             if ("ftop".equalsIgnoreCase(cmd.getName())) return completeFtop(sender, args);
             return completeFtopforge(sender, args);
         } catch (Throwable t) {
-            // Never let a tab completer bring down command dispatch.
             plugin.getLogger().warning("[tabcomplete] " + t.getMessage());
             return Collections.emptyList();
         }

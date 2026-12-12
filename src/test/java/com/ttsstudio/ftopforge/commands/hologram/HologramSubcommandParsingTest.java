@@ -12,7 +12,6 @@ class HologramSubcommandParsingTest {
 
     private Messages stubMessages() {
         Messages m = Mockito.mock(Messages.class);
-        // Return the key itself when asked, so we can assert "what key would be sent".
         Mockito.when(m.get(Mockito.anyString())).thenAnswer(inv -> inv.getArgument(0));
         Mockito.when(m.get(Mockito.anyString(), Mockito.<String>any())).thenAnswer(inv -> inv.getArgument(0));
         Mockito.when(m.get(Mockito.anyString(), Mockito.<String>any(), Mockito.<String>any())).thenAnswer(inv -> inv.getArgument(0));
@@ -29,7 +28,6 @@ class HologramSubcommandParsingTest {
 
         ArgumentCaptor<String> cap = ArgumentCaptor.forClass(String.class);
         verify(s, atLeastOnce()).sendMessage(cap.capture());
-        // At least one message should be the usage key.
         boolean foundUsage = cap.getAllValues().stream().anyMatch(v -> v.equals("hologram.usage"));
         org.junit.jupiter.api.Assertions.assertTrue(foundUsage, "expected hologram.usage message");
     }
@@ -76,7 +74,6 @@ class HologramSubcommandParsingTest {
     @Test
     void move_badDouble_sendsBadCoords() {
         CommandSender s = mock(CommandSender.class);
-        // Mock Bukkit to return null for any world lookup (simulates missing world in unit test env).
         try (org.mockito.MockedStatic<org.bukkit.Bukkit> bukkit = Mockito.mockStatic(org.bukkit.Bukkit.class)) {
             bukkit.when(() -> org.bukkit.Bukkit.getWorld(Mockito.anyString())).thenReturn(null);
             HologramSubcommand sub = new HologramSubcommand(null, stubMessages(), null);
@@ -85,7 +82,6 @@ class HologramSubcommandParsingTest {
 
             ArgumentCaptor<String> cap = ArgumentCaptor.forClass(String.class);
             verify(s, atLeastOnce()).sendMessage(cap.capture());
-            // Bukkit.getWorld returns null → move-bad-world.
             org.junit.jupiter.api.Assertions.assertTrue(
                 cap.getAllValues().stream().anyMatch(v -> v.equals("hologram.move-bad-world")));
         }

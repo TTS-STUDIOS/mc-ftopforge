@@ -20,7 +20,6 @@ public final class HologramService {
                                         Logger log) {
         String pref = configEngine == null ? "auto" : configEngine.toLowerCase(java.util.Locale.ROOT);
         boolean dh = checker.isEnabled("DecentHolograms");
-        // HD is intentionally unsupported in this build (T7 fallback)
         switch (pref) {
             case "auto":
                 if (dh) return loadDh();
@@ -47,8 +46,6 @@ public final class HologramService {
             throw new IllegalStateException("Failed to load DhEngine", t);
         }
     }
-
-    // --- Runtime side (smoke-only, not unit-tested) ---
 
     private final Plugin plugin;
     private final HologramEngine engine;
@@ -89,7 +86,6 @@ public final class HologramService {
         return out;
     }
 
-    /** Helper: resolve world+xyz from config. Returns null + log warn if world missing. */
     public static Location resolveLocation(String worldName, double x, double y, double z, Logger log) {
         if (worldName == null) {
             log.warning("[FTopForge] holograms.location world is null; modulo deshabilitado.");
@@ -103,19 +99,14 @@ public final class HologramService {
         return new Location(w, x, y, z);
     }
 
-    // --- Accessors added in 1.2.3 for /ftopforge hologram info/tp/refresh ---
-
-    /** Returns a defensive copy of the current location, or null if the service has none. */
     public Location currentLocation() {
         return location == null ? null : location.clone();
     }
 
-    /** True iff the scheduler task is active. */
     public boolean isRunning() {
         return taskId != -1;
     }
 
-    /** Forces an immediate engine.update with current rendered lines. No-op when stopped. */
     public void forceRefresh() {
         if (engine == null || taskId == -1) return;
         engine.update(renderLines());

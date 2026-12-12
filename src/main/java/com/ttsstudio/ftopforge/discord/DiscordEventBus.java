@@ -5,10 +5,6 @@ import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-/**
- * Dispatches Discord webhook events based on recalc outcomes.
- * Honors per-event enable flags and cooldowns via {@link EventCooldownStore}.
- */
 public final class DiscordEventBus {
 
     public enum EventType { ON_RECALC_FINISHED, ON_TOP1_CHANGED, ON_TOP10_SHUFFLE, ON_WEEKLY_RESET }

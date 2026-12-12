@@ -24,7 +24,7 @@ public class BreakdownGui {
     private final SkullCache skullCache;
     private final Messages msg;
     private final MaterialKey frameKey;
-    private final MaterialKey[] catKeys = new MaterialKey[5]; // chunks, spawners, items, blocks, balance
+    private final MaterialKey[] catKeys = new MaterialKey[5];
 
     public BreakdownGui(TopCache topCache, SkullCache skullCache, Messages msg, ConfigurationSection guiSection) {
         this.topCache = topCache;
@@ -61,12 +61,10 @@ public class BreakdownGui {
 
         ItemStack frame = simpleNamed(frameKey.name, frameKey.data, " ");
 
-        // row 0
         for (int i = 0; i <= 3; i++) inv.setItem(i, frame);
         inv.setItem(4, simpleNamed("BARRIER", (short) 0, msg.get("gui.breakdown.close")));
         for (int i = 5; i <= 8; i++) inv.setItem(i, frame);
 
-        // row 1
         inv.setItem(9, frame);
         inv.setItem(10, buildCatItem("chunks", catKeys[0], s.chunksValue(), total, avg.chunks));
         inv.setItem(11, buildCatItem("spawners", catKeys[1], s.spawnersValue(), total, avg.spawners));
@@ -77,7 +75,6 @@ public class BreakdownGui {
         inv.setItem(16, frame);
         inv.setItem(17, frame);
 
-        // row 2
         for (int i = 18; i <= 21; i++) inv.setItem(i, frame);
         inv.setItem(22, simpleNamed("ARROW", (short) 0, msg.get("gui.breakdown.back")));
         for (int i = 23; i <= 26; i++) inv.setItem(i, frame);
@@ -98,7 +95,6 @@ public class BreakdownGui {
             lore.add(msg.get("gui.breakdown.summary.lore_rank", "rank", String.valueOf(rank)));
             lore.add(msg.get("gui.breakdown.summary.lore_leader",
                     "leader_name", s.leaderName() != null ? s.leaderName() : "?"));
-            // member_count not tracked in FactionSnapshot — deferred to Bundle B/C
             lore.add(msg.get("gui.breakdown.summary.lore_members", "member_count", "?"));
             lore.add(" ");
             lore.add(msg.get("gui.breakdown.summary.lore_total",

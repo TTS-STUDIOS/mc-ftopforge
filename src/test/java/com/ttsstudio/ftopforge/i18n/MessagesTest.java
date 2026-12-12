@@ -49,7 +49,6 @@ class MessagesTest {
         en.put("calculation", only_en);
         Map<String, Object> es = new HashMap<>();
         es.put("prefix", "");
-        // ES is missing the calculation.starting key
         Messages m = new Messages(es, en);
         String out = m.get("calculation.starting");
         assertEquals("EN starting", out);
@@ -62,10 +61,6 @@ class MessagesTest {
         String out = m.get("nope.does.not.exist");
         assertTrue(out.contains("nope.does.not.exist"), "should echo missing key for debugging");
     }
-
-    // -----------------------------------------------------------------------
-    // Helpers for YAML-backed tests
-    // -----------------------------------------------------------------------
 
     private static Messages loadFromYaml(String lang) {
         Map<String, Object> primary = loadYaml("messages-" + lang + ".yml");
@@ -99,10 +94,6 @@ class MessagesTest {
         }
         return result;
     }
-
-    // -----------------------------------------------------------------------
-    // Task 6: gui.top.* and gui.breakdown.* keys
-    // -----------------------------------------------------------------------
 
     @Test
     void gui_top_keys_resolveInEs() {
@@ -149,20 +140,14 @@ class MessagesTest {
 
     @Test
     void resolvesNestedKey_whenLoadedViaYamlGetValuesTrue_productionPath() throws Exception {
-        // Regression test for the Bundle A → 1.2.0 bug:
-        // MessagesLoader loads YAML via yaml.getValues(true), which produces a flat map
-        // with dot-path keys + ConfigurationSection refs. The unit-test toNestedMap helper
-        // disguised the bug. This test exercises the REAL production code path.
         java.io.InputStream in = MessagesTest.class.getClassLoader().getResourceAsStream("messages-es.yml");
         org.bukkit.configuration.file.YamlConfiguration yaml = new org.bukkit.configuration.file.YamlConfiguration();
         yaml.load(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8));
         java.util.Map<String, Object> primary = yaml.getValues(true);
         Messages m = new Messages(primary, primary);
-        // gui.top.empty must resolve (it's the action bar message on /ftop with empty top)
         String empty = m.get("gui.top.empty");
         assertFalse(empty.startsWith("<missing:"), "gui.top.empty should NOT be missing, got: " + empty);
         assertTrue(empty.contains("ranking") || empty.contains("recálculo"), "should have meaningful content, got: " + empty);
-        // gui.top.title is another nested key that must work
         String title = m.get("gui.top.title", "page", "1", "total", "1");
         assertFalse(title.startsWith("<missing:"), "gui.top.title should NOT be missing, got: " + title);
     }

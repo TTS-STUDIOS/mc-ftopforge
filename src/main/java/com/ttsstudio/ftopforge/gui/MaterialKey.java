@@ -1,7 +1,5 @@
 package com.ttsstudio.ftopforge.gui;
 
-/** Parses a config string like "STAINED_GLASS_PANE-7" or "DIAMOND" into name + data byte.
- *  Tasks 8/9 use this for legacy 1.8 Material lookup (the API doesn't have flattened names). */
 public final class MaterialKey {
     public final String name;
     public final short data;

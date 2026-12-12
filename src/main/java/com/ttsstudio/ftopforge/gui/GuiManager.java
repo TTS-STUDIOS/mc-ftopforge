@@ -80,14 +80,12 @@ public class GuiManager implements Listener {
             } else if (rawSlot == TopGuiLayout.SLOT_CLOSE) {
                 player.closeInventory();
             } else if (rawSlot == TopGuiLayout.SLOT_INFO) {
-                // info slot — no-op
             } else if (rawSlot == TopGuiLayout.SLOT_NEXT) {
                 int totalPages = TopGuiLayout.totalPages(topCache.size());
                 if (TopGuiLayout.isNextVisible(topHolder.getPage(), totalPages)) {
                     openTop(player, topHolder.getPage() + 1);
                 }
             } else if (rawSlot < TopGuiLayout.PER_PAGE) {
-                // skull slot — resolve faction
                 int[] range = TopGuiLayout.rangeForPage(topHolder.getPage(), topCache.size());
                 List<FactionSnapshot> page = topCache.topRange(range[0], range[1]);
                 if (rawSlot < page.size()) {
@@ -110,7 +108,6 @@ public class GuiManager implements Listener {
         }
     }
 
-    /** Dragging dropped the player's own items into a menu that is thrown away on close. */
     @EventHandler(priority = EventPriority.HIGH)
     public void onInventoryDrag(org.bukkit.event.inventory.InventoryDragEvent event) {
         InventoryHolder holder = event.getInventory().getHolder();

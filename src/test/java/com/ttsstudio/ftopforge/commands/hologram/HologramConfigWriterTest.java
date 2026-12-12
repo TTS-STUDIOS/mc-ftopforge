@@ -61,7 +61,6 @@ class HologramConfigWriterTest {
         assertTrue(bak.exists(), "first mutate should create config.yml.bak");
         long bakSizeFirst = bak.length();
 
-        // Second mutate must NOT overwrite the bak (defensive: keep the very first snapshot).
         w.writeEnabled(true);
         assertEquals(bakSizeFirst, bak.length(), "bak file should be unchanged after second mutate");
     }

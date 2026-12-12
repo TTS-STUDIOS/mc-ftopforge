@@ -104,7 +104,6 @@ public class FTopForgeCommand implements CommandExecutor {
         }
     }
 
-    // --- /ftopforge worth (uses item in hand or block player is looking at) ---
     private boolean handleWorth(CommandSender sender) {
         if (!(sender instanceof Player)) {
             sender.sendMessage(msg.get("worth.console-only"));
@@ -120,7 +119,6 @@ public class FTopForgeCommand implements CommandExecutor {
         if (hand != null && hand.getType() != org.bukkit.Material.AIR) {
             material = hand.getType().name();
             amount = hand.getAmount();
-            // Detect spawner entity type from BlockStateMeta if applicable.
             if (hand.hasItemMeta() && hand.getItemMeta() instanceof BlockStateMeta) {
                 BlockStateMeta bsm = (BlockStateMeta) hand.getItemMeta();
                 if (bsm.getBlockState() instanceof CreatureSpawner) {
@@ -129,7 +127,6 @@ public class FTopForgeCommand implements CommandExecutor {
                 }
             }
         } else {
-            // Try looking at a block within 8 blocks. Use null transparent-set with explicit cast for 1.8 API.
             @SuppressWarnings("deprecation")
             Block target = p.getTargetBlock((java.util.HashSet<Byte>) null, 8);
             if (target != null && target.getType() != org.bukkit.Material.AIR) {
@@ -156,7 +153,6 @@ public class FTopForgeCommand implements CommandExecutor {
         return true;
     }
 
-    // --- /ftopforge history <faction> [weeks] | history export csv ---
     private boolean handleHistory(CommandSender sender, String[] args) {
         if (args.length < 2) {
             sender.sendMessage(msg.get("errors.not-enough-args",
@@ -169,7 +165,6 @@ public class FTopForgeCommand implements CommandExecutor {
             return true;
         }
 
-        // Export branch.
         if (args[1].equalsIgnoreCase("export")) {
             if (!sender.hasPermission("ftopforge.admin")) {
                 sender.sendMessage(msg.get("errors.no-permission"));
@@ -218,7 +213,6 @@ public class FTopForgeCommand implements CommandExecutor {
         return true;
     }
 
-    // --- /ftopforge forensics <faction> [page] [filter] ---
     private boolean handleForensics(CommandSender sender, String[] args) {
         if (args.length < 2) {
             sender.sendMessage(msg.get("errors.not-enough-args",
@@ -258,7 +252,6 @@ public class FTopForgeCommand implements CommandExecutor {
             }
             SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm");
             for (ForensicsEvent e : rows) {
-                // An insider is a MEMBER touching the valuables of their own faction.
                 String insiderTag = e.isMember ? msg.get("forensics.insider-tag") : "";
                 String line = msg.get("forensics.event-line",
                     "ts", sdf.format(new Date(e.ts)),
@@ -283,7 +276,6 @@ public class FTopForgeCommand implements CommandExecutor {
         return true;
     }
 
-    // --- /ftopforge rewards next | run | history [page] ---
     private boolean handleRewards(CommandSender sender, String[] args) {
         if (args.length < 2) {
             sender.sendMessage(msg.get("errors.not-enough-args",
@@ -363,19 +355,14 @@ public class FTopForgeCommand implements CommandExecutor {
         }
     }
 
-    // --- helpers ---
-
-    /** Resolve faction by tag/name; first checks current top, then iterates real factions. */
     private String resolveFactionId(String nameOrId) {
         if (nameOrId == null) return null;
-        // Top-cache fast path.
         List<FactionSnapshot> all = plugin.topCache().top(plugin.topCache().size());
         for (FactionSnapshot s : all) {
             if (s.factionId().equalsIgnoreCase(nameOrId) || s.factionName().equalsIgnoreCase(nameOrId)) {
                 return s.factionId();
             }
         }
-        // Fallback: scan factions hook.
         try {
             for (com.massivecraft.factions.Faction f : plugin.factionsHook().allRealFactions()) {
                 if (f.getId().equalsIgnoreCase(nameOrId) || f.getTag().equalsIgnoreCase(nameOrId)) {

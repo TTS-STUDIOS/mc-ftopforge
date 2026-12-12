@@ -14,14 +14,8 @@ public final class PayoutRunner {
 
     public interface CommandDispatcher { void dispatch(String command); }
     public interface Broadcaster { void broadcast(String message); }
-    /** Told after a payout went through: the ranking paid and the ranks that got commands. */
     public interface PaidListener { void onPaid(List<FactionSnapshot> top, List<Integer> paidRanks, long now); }
 
-    /**
-     * Live state of a faction at payout time. The ranking comes from the last recalculation,
-     * so a faction may have been disbanded or renamed since: return null when it is gone,
-     * or the snapshot with its current name and leader.
-     */
     public interface FactionLookup { FactionSnapshot current(FactionSnapshot s); }
 
     private final SeasonService seasonService;
@@ -58,7 +52,6 @@ public final class PayoutRunner {
 
     public boolean isInProgress() { return inProgress.get(); }
 
-    /** A payout made before the listener existed (startup catch-up) is handed to it now. */
     public synchronized void setPaidListener(PaidListener listener) {
         this.paidListener = listener;
         if (listener != null && unannounced != null) {
@@ -81,8 +74,6 @@ public final class PayoutRunner {
 
     public boolean run(List<FactionSnapshot> top, long now) {
         top = liveOnly(top);
-        // An empty ranking (first minutes after a restart) pays nobody: recording
-        // it would mark the week as paid and the rewards would be lost.
         if (top == null || top.isEmpty()) {
             if (log != null) log.warning("[payout] the ranking is empty: nothing paid, nothing recorded");
             return false;
@@ -111,8 +102,6 @@ public final class PayoutRunner {
                     payoutsLog.append("QUEUED ").append(resolved).append('\n');
                 }
             }
-            // Saved BEFORE the commands run: if saving fails nothing is paid and the payout is
-            // retried, and if the server dies right after, the week is not paid a second time.
             try {
                 seasonService.recordPayout(now, serializeTop10(top), payoutsLog.toString());
             } catch (SQLException ex) {
@@ -141,7 +130,6 @@ public final class PayoutRunner {
         }
     }
 
-    /** Drops factions disbanded since the recalculation (the ones below move up) and refreshes names. */
     private List<FactionSnapshot> liveOnly(List<FactionSnapshot> top) {
         if (top == null || lookup == null) return top;
         List<FactionSnapshot> out = new java.util.ArrayList<>(top.size());

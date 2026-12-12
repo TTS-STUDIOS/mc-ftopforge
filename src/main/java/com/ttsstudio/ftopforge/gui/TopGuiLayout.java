@@ -23,7 +23,6 @@ public final class TopGuiLayout {
         return requested;
     }
 
-    /** Returns [fromInclusive, toExclusive] over the full sorted list. */
     public static int[] rangeForPage(int page, int factionCount) {
         int from = (page - 1) * PER_PAGE;
         int to = Math.min(from + PER_PAGE, factionCount);

@@ -26,7 +26,6 @@ import java.util.logging.Level;
 
 public class SkullCache {
 
-    // Visible for Testable subclass
     interface Clock { long nowMs(); }
 
     protected final Plugin plugin;
@@ -38,7 +37,7 @@ public class SkullCache {
     protected final Map<UUID, Cached> memory = new HashMap<UUID, Cached>();
     protected final Set<UUID> inflight = new HashSet<UUID>();
 
-    private static volatile Field profileField; // CraftMetaSkull.profile (lazy-resolved)
+    private static volatile Field profileField;
 
     public SkullCache(Plugin plugin, SkullCacheDao dao, long ttlMs, int warmupSize, int asyncConcurrency) {
         this.plugin = plugin;
@@ -49,7 +48,6 @@ public class SkullCache {
         this.asyncSlots = new Semaphore(Math.max(1, asyncConcurrency));
     }
 
-    // Test ctor (package-private)
     SkullCache(Plugin plugin, SkullCacheDao dao, long ttlMs, int warmupSize, Clock clock) {
         this.plugin = plugin;
         this.dao = dao;
@@ -80,8 +78,6 @@ public class SkullCache {
         return dao.deleteExpired(cutoff);
     }
 
-    /** Returns ItemStack PLAYER_HEAD. If fresh in memory, injects texture via reflection.
-     *  Otherwise returns vanilla PLAYER_HEAD (Steve) and enqueues async fetch for next time. */
     public ItemStack getOrFetch(UUID uuid, String name) {
         long now = clock.nowMs();
         Cached fresh;
@@ -92,7 +88,6 @@ public class SkullCache {
         if (fresh != null) {
             return applyTexture(buildBaseSkull(name), uuid, name, fresh.textureValue);
         }
-        // Cracked/SkinsRestorer players have no Mojang profile: use the skin the online player carries
         String live = textureOfOnline(uuid);
         if (live != null) {
             remember(uuid, live);
@@ -102,7 +97,6 @@ public class SkullCache {
         return buildBaseSkull(name);
     }
 
-    /** Stores the texture an online player carries (call on join: SkinsRestorer has applied it by then). */
     public void remember(org.bukkit.entity.Player p) {
         String tex = textureOfProfile(p);
         if (tex != null) remember(p.getUniqueId(), tex);
@@ -130,7 +124,6 @@ public class SkullCache {
     }
 
     private static String textureOfProfile(org.bukkit.entity.Player p) {
-        // Paper API first (1.18+): authlib 6 turned GameProfile into a record without getProperties()
         try {
             Object pp = p.getClass().getMethod("getPlayerProfile").invoke(p);
             for (Object prop : (Iterable<?>) pp.getClass().getMethod("getProperties").invoke(pp)) {
@@ -152,7 +145,6 @@ public class SkullCache {
         return null;
     }
 
-    /** Player head on every version: PLAYER_HEAD (1.13+) or SKULL_ITEM data 3 (1.8-1.12). */
     @SuppressWarnings("deprecation")
     static ItemStack newHead() {
         Material modern = Material.getMaterial("PLAYER_HEAD");
@@ -199,7 +191,6 @@ public class SkullCache {
         return stack;
     }
 
-    /** Paper 1.18+: PlayerProfile + SkullMeta#setPlayerProfile, by reflection (compiled against 1.8). */
     private static boolean applyPaperProfile(SkullMeta meta, UUID uuid, String name, String textureValue) {
         try {
             Object pp = Bukkit.class.getMethod("createProfile", UUID.class, String.class).invoke(null, uuid, name);
@@ -283,8 +274,6 @@ public class SkullCache {
         }
     }
 
-    /** Minimal JSON extraction. Mojang response shape:
-     *  {"id":"...","name":"...","properties":[{"name":"textures","value":"<base64>","signature":"..."}]} */
     static String extractTexturesValue(String json) {
         int propsIdx = json.indexOf("\"name\":\"textures\"");
         if (propsIdx < 0) return null;
@@ -297,7 +286,6 @@ public class SkullCache {
     }
 
     public void flush() {
-        // No-op: writes happen inline in async tasks. Hook reserved for future batching.
     }
 
     protected static class Cached {
@@ -306,7 +294,6 @@ public class SkullCache {
         Cached(String t, long f) { this.textureValue = t; this.fetchedAt = f; }
     }
 
-    /** Test-only subclass exposing synchronous hooks (warmupSync) and no Bukkit deps. */
     public static class Testable extends SkullCache {
         public Testable(SkullCacheDao dao, long ttlMs, int warmupSize, Clock clock) {
             super(null, dao, ttlMs, warmupSize, clock);

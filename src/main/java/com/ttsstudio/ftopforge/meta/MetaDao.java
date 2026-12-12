@@ -26,7 +26,6 @@ public final class MetaDao {
 
     public void put(String key, String value) throws SQLException {
         try (Connection c = ds.getConnection()) {
-            // Upsert portable SQLite/MySQL: DELETE + INSERT en transaccion
             c.setAutoCommit(false);
             try (PreparedStatement del = c.prepareStatement(
                      "DELETE FROM ftf_meta WHERE meta_key = ?");

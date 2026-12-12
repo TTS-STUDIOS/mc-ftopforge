@@ -4,10 +4,6 @@ import com.ttsstudio.ftopforge.FTopForgePlugin;
 import com.ttsstudio.ftopforge.i18n.Messages;
 import org.bukkit.command.CommandSender;
 
-/**
- * Orchestrates /ftopforge hologram <set|move|info|tp|disable|enable|refresh>.
- * Plain dispatcher class — branches live in this same file as private methods.
- */
 public final class HologramSubcommand {
 
     private final FTopForgePlugin plugin;
@@ -20,7 +16,6 @@ public final class HologramSubcommand {
         this.writer = writer;
     }
 
-    /** args[0] is always "hologram"; subcommand sits in args[1] when present. */
     public void handle(CommandSender sender, String[] args) {
         if (args.length < 2) { sender.sendMessage(msg.get("hologram.usage")); return; }
         String sub = args[1].toLowerCase(java.util.Locale.ROOT);
@@ -61,7 +56,6 @@ public final class HologramSubcommand {
             "z", String.format(java.util.Locale.US, "%.1f", loc.getZ())));
     }
     private void handleMove(CommandSender s, String[] args) {
-        // expected: args[0]=hologram args[1]=move args[2..5]=world x y z
         if (args.length < 6) {
             s.sendMessage(msg.get("hologram.move-bad-coords"));
             return;

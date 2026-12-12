@@ -48,7 +48,7 @@ public class TopGui {
                 msg.get("gui.top.title",
                         "page", String.valueOf(page),
                         "total", String.valueOf(totalPages)));
-        if (title.length() > 32) title = title.substring(0, 32); // 1.8/1.9 hard limit
+        if (title.length() > 32) title = title.substring(0, 32);
 
         FTopGuiHolder holder = new FTopGuiHolder(page);
         Inventory inv = Bukkit.createInventory(holder, TopGuiLayout.INV_SIZE, title);
@@ -112,7 +112,6 @@ public class TopGui {
     }
 
     private ItemStack buildInfoClock(int total) {
-        // 1.8 uses Material.WATCH for the clock
         ItemStack stack = simpleNamed("WATCH", (short) 0, msg.get("gui.top.info.name"));
         ItemMeta meta = stack.getItemMeta();
         if (meta != null) {
@@ -141,7 +140,6 @@ public class TopGui {
         return formatDeltaPositive(deltaMs);
     }
 
-    /** Format milliseconds as "hace 3m 12s" (relative past). */
     public static String formatDelta(long ms) {
         long secs = ms / 1000;
         if (secs < 60) return "hace " + secs + "s";
@@ -153,7 +151,6 @@ public class TopGui {
         return "hace " + hours + "h " + remMin + "m";
     }
 
-    /** Format milliseconds as "3m 12s" (positive duration, no prefix). */
     public static String formatDeltaPositive(long ms) {
         long secs = ms / 1000;
         if (secs < 60) return secs + "s";

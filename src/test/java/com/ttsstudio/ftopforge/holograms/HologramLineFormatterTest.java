@@ -23,7 +23,6 @@ class HologramLineFormatterTest {
         String r = HologramLineFormatter.format("&e#1 &b%top1_name% &7- &6$%top1_value% leader=%top1_leader%", top, 1000L);
         assertTrue(r.contains("Dragones"));
         assertTrue(r.contains("LeaderA"));
-        // ChatColor translation: "&e" -> "§e"
         assertTrue(r.startsWith("§e"));
     }
 
@@ -41,7 +40,6 @@ class HologramLineFormatterTest {
 
     @Test
     void nextRecalcRendersHumanFormat() {
-        // 1390 seconds = 23m 10s
         String r = HologramLineFormatter.format("%next_recalc%", Collections.emptyList(), 1390L);
         assertTrue(r.contains("23m"));
         assertTrue(r.contains("10s"));

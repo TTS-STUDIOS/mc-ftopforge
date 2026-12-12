@@ -7,16 +7,6 @@ import java.util.concurrent.ConcurrentLinkedDeque;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-/**
- * Buffers {@link ForensicsEvent}s in an unbounded-but-capped queue and flushes
- * them to {@link ForensicsDao} in batches. {@link #enqueue} is safe to call
- * from the main thread (listener); {@link #tryFlush} is intended to run on an
- * async scheduler tick.
- *
- * <p>When the queue exceeds {@code maxQueue}, oldest events are discarded —
- * this trades data fidelity for hard memory bounds, which is the right call
- * for a non-critical observability stream.
- */
 public final class ForensicsBatchWriter {
 
     private final ConcurrentLinkedDeque<ForensicsEvent> queue = new ConcurrentLinkedDeque<>();
@@ -44,7 +34,6 @@ public final class ForensicsBatchWriter {
         }
     }
 
-    /** Drain up to {@code batchSize} events and write them in a single transaction. */
     public void tryFlush() {
         if (queue.isEmpty()) return;
         List<ForensicsEvent> batch = new ArrayList<>(batchSize);

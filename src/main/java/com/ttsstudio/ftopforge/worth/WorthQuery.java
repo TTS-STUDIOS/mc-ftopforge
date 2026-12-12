@@ -19,14 +19,6 @@ public final class WorthQuery {
 
     private WorthQuery() {}
 
-    /**
-     * Compute worth for a material at the given amount.
-     * @param material        material name (e.g. "DIAMOND_BLOCK", "MOB_SPAWNER")
-     * @param amount          quantity (>=1)
-     * @param spawnerEntityType  if material is "MOB_SPAWNER", the entity type ("PIG", "ZOMBIE", etc.) - else null
-     * @param prices          ItemPrices instance
-     * @return Result or null if material is null
-     */
     public static Result compute(String material, int amount, String spawnerEntityType, ItemPrices prices) {
         if (material == null) return null;
         long unit;
@@ -35,7 +27,6 @@ public final class WorthQuery {
             unit = prices.spawnerValue(spawnerEntityType);
             display = spawnerEntityType.toUpperCase(java.util.Locale.ROOT) + "_SPAWNER";
         } else {
-            // Try blockValue first (placement-oriented), then itemValue as fallback
             unit = prices.blockValue(material);
             if (unit == 0L) unit = prices.itemValue(material);
         }

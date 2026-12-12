@@ -28,7 +28,6 @@ public class FactionsUUIDHook {
         return new FactionsUUIDHook();
     }
 
-    /** All factions excluding wilderness/safezone/warzone. */
     public Collection<Faction> allRealFactions() {
         List<Faction> out = new ArrayList<>();
         for (Faction f : Factions.getInstance().getAllFactions()) {
@@ -38,7 +37,6 @@ public class FactionsUUIDHook {
         return out;
     }
 
-    /** The faction with this id, or null if it was disbanded (or is a system faction). */
     public Faction byId(String id) {
         if (id == null) return null;
         Faction f = Factions.getInstance().getFactionById(id);
@@ -72,7 +70,6 @@ public class FactionsUUIDHook {
         return out;
     }
 
-    /** Returns the faction id at (world, chunkX, chunkZ), or null for wilderness/missing. */
     public String factionIdAt(World world, int chunkX, int chunkZ) {
         if (world == null) return null;
         try {
@@ -85,7 +82,6 @@ public class FactionsUUIDHook {
         }
     }
 
-    /** Returns the faction id of the given player UUID, or null if none/wilderness. */
     public String factionIdOf(UUID playerUuid) {
         if (playerUuid == null) return null;
         try {

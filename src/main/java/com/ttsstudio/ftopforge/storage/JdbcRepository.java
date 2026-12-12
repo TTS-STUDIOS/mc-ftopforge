@@ -25,7 +25,6 @@ public class JdbcRepository {
         return ds.getConnection();
     }
 
-    /** Expose the pooled DataSource for modules that bring their own DAOs (history, forensics, seasons, meta). */
     public DataSource getDataSource() {
         return ds;
     }
@@ -49,7 +48,7 @@ public class JdbcRepository {
             plugin.getDataFolder().mkdirs();
             cfg.setDriverClassName("org.sqlite.JDBC");
             cfg.setJdbcUrl("jdbc:sqlite:" + db.getAbsolutePath());
-            cfg.setMaximumPoolSize(1); // SQLite is single-writer
+            cfg.setMaximumPoolSize(1);
             cfg.setConnectionTestQuery("SELECT 1");
         } else {
             ConfigurationSection my = storage.getConfigurationSection("mysql");

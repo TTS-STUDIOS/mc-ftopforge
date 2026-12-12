@@ -8,11 +8,6 @@ import java.util.concurrent.Semaphore;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-/**
- * HTTP implementation of {@link HttpPoster} for Discord webhook delivery.
- * Smoke-tested only — exercised in production via real recalc cycles.
- * Bounded concurrent posts via semaphore to avoid runaway thread fan-out.
- */
 public final class DiscordWebhook implements HttpPoster {
     private final Semaphore sem = new Semaphore(2);
     private final Logger log;

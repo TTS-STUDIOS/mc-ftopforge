@@ -18,12 +18,6 @@ import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 
-/**
- * Runs ONE recalc end-to-end as a chain of throttled async ticks.
- * Per tick: pop N chunk-jobs from the queue, schedule sync loads (chunk reads must be on main thread for safety),
- * scan tile entities, accumulate into the per-faction Builder. After all chunks done, do balances tick, then finalize.
- * No Thread.suspend, no sleep, no thread.
- */
 public class CalculationEngine {
 
     private final JavaPlugin plugin;
@@ -50,21 +44,16 @@ public class CalculationEngine {
 
     public boolean isRunning() { return running.get(); }
 
-    /** New prices apply from the next recalculation; one in progress keeps its own. */
     public void setChunkValuator(ChunkValuator cv) { if (cv != null) this.chunkValuator = cv; }
 
-    /** Claims in these worlds are skipped from the next recalculation on. */
     public void setWorldFilter(WorldFilter wf) { this.worldFilter = wf == null ? WorldFilter.NONE : wf; }
 
-    /** These factions are left out of the top from the next recalculation on. */
     public FactionFilter factionFilter() { return factionFilter; }
     public void setFactionFilter(FactionFilter ff) { this.factionFilter = ff == null ? FactionFilter.NONE : ff; }
 
-    /** When frozen, tryStart returns false (used during weekly payout to avoid stale snapshots mid-write). */
     public void setFrozen(boolean f) { frozen.set(f); }
     public boolean isFrozen() { return frozen.get(); }
 
-    /** Kick off one recalc. onDone is called on the main thread with the list of snapshots. */
     public boolean tryStart(Consumer<List<FactionSnapshot>> onDone) {
         if (frozen.get()) return false;
         if (!running.compareAndSet(false, true)) return false;
@@ -73,7 +62,6 @@ public class CalculationEngine {
         final WorldFilter skip = this.worldFilter;
         final FactionFilter skipFaction = this.factionFilter;
 
-        // 1. Build the work queue on the main thread (Factions API isn't thread-safe).
         Deque<ChunkJob> chunkQueue = new ArrayDeque<>();
         Map<String, FactionSnapshot.Builder> builders = new HashMap<>();
         Deque<BalanceJob> balanceQueue = new ArrayDeque<>();
@@ -97,7 +85,6 @@ public class CalculationEngine {
 
         plugin.getLogger().info("[recalc] queued " + chunkQueue.size() + " chunks, " + balanceQueue.size() + " balances across " + builders.size() + " factions");
 
-        // 2. Tick chunk jobs at chunksPerSec. Ticks run every second (period 20L).
         BukkitTask[] holder = new BukkitTask[2];
         holder[0] = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
             int budget = chunksPerSec;
@@ -116,7 +103,6 @@ public class CalculationEngine {
             }
             if (chunkQueue.isEmpty()) {
                 holder[0].cancel();
-                // start balance ticks (same scheduler, new period)
                 holder[1] = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
                     int bb = balancesPerSec;
                     while (bb-- > 0 && !balanceQueue.isEmpty()) {
@@ -125,7 +111,6 @@ public class CalculationEngine {
                     }
                     if (balanceQueue.isEmpty()) {
                         holder[1].cancel();
-                        // finalize
                         java.util.List<FactionSnapshot> out = new java.util.ArrayList<>(builders.size());
                         for (FactionSnapshot.Builder b : builders.values()) out.add(b.build());
                         running.set(false);

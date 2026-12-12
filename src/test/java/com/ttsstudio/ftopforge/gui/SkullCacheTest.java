@@ -16,7 +16,7 @@ class SkullCacheTest {
     private SkullCacheDao mockDao;
     private SkullCache cache;
     private final long NOW = 1_700_000_000_000L;
-    private final long TTL = 24 * 3600 * 1000L; // 24h
+    private final long TTL = 24 * 3600 * 1000L;
 
     @BeforeEach
     void setUp() throws SQLException {

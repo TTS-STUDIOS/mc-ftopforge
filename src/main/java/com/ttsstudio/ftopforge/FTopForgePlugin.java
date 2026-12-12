@@ -80,7 +80,6 @@ public class FTopForgePlugin extends JavaPlugin {
     private GuiManager guiManager;
     private int recalcTaskId = -1;
 
-    // Bundle B/C/D state
     private CalculationEngine engine;
     private ItemPrices prices;
     private MetaDao metaDao;
@@ -159,7 +158,6 @@ public class FTopForgePlugin extends JavaPlugin {
         int restored = recalcRunner.restoreOnEnable();
         if (restored > 0) getLogger().info("Ranking restored from the last recalculation: " + restored + " factions.");
 
-        // --- Bundle A (GUI) wiring ---
         runtimeState.guiEnabled = cfg.getBoolean("gui.enabled", true);
         if (runtimeState.guiEnabled) {
             try {
@@ -177,7 +175,6 @@ public class FTopForgePlugin extends JavaPlugin {
                 Bukkit.getPluginManager().registerEvents(new org.bukkit.event.Listener() {
                     @org.bukkit.event.EventHandler(priority = org.bukkit.event.EventPriority.MONITOR)
                     public void onJoin(final org.bukkit.event.player.PlayerJoinEvent e) {
-                        // 2 s later: SkinsRestorer applies its skin right after join
                         Bukkit.getScheduler().runTaskLater(FTopForgePlugin.this, new Runnable() {
                             public void run() { if (e.getPlayer().isOnline()) heads.remember(e.getPlayer()); }
                         }, 40L);
@@ -197,9 +194,7 @@ public class FTopForgePlugin extends JavaPlugin {
         } else {
             getLogger().info("gui.enabled=false — Bundle A skipped.");
         }
-        // --- end Bundle A ---
 
-        // --- History wiring ---
         if (cfg.getBoolean("history.enabled", true)) {
             try {
                 this.historyDao = new HistoryDao(repo.getDataSource());
@@ -216,7 +211,6 @@ public class FTopForgePlugin extends JavaPlugin {
             }
         }
 
-        // --- Forensics wiring ---
         if (cfg.getBoolean("forensics.enabled", true)) {
             try {
                 this.forensicsDao = new ForensicsDao(repo.getDataSource());
@@ -236,7 +230,6 @@ public class FTopForgePlugin extends JavaPlugin {
                 long flushTicks = Math.max(20L, (long) flushSecs * 20L);
                 this.forensicsFlushTaskId = Bukkit.getScheduler().runTaskTimerAsynchronously(
                     this, forensicsBatchWriter::tryFlush, flushTicks, flushTicks).getTaskId();
-                // Retention cleanup: piggyback on recalc finish (cheap, periodic).
                 int retentionDays = cfg.getInt("forensics.retention-days", 30);
                 recalcRunner.onFinish((id, finishedAt, top) -> {
                     long cutoff = finishedAt - (long) retentionDays * 86_400_000L;
@@ -254,10 +247,8 @@ public class FTopForgePlugin extends JavaPlugin {
             }
         }
 
-        // --- Meta KV (shared by Rewards + Discord cooldowns) ---
         this.metaDao = new MetaDao(repo.getDataSource());
 
-        // --- Rewards wiring ---
         if (cfg.getBoolean("rewards.enabled", true)) {
             try {
                 this.seasonsDao = new SeasonsDao(repo.getDataSource());
@@ -278,7 +269,6 @@ public class FTopForgePlugin extends JavaPlugin {
                 final CalculationEngine eng = this.engine;
                 Runnable freezer = cfg.getBoolean("rewards.freeze-during-payout", true)
                     ? () -> eng.setFrozen(true) : () -> {};
-                // The commands are queued on the next tick: unfreeze behind them, not before.
                 Runnable unfreezer = cfg.getBoolean("rewards.freeze-during-payout", true)
                     ? () -> Bukkit.getScheduler().runTask(this, () -> eng.setFrozen(false)) : () -> {};
                 PayoutRunner.CommandDispatcher dispatcher =
@@ -308,7 +298,6 @@ public class FTopForgePlugin extends JavaPlugin {
                         "last", String.valueOf(metaDao.getLong("last_payout_at").orElse(0L)),
                         "missed", "1+"));
                     if (!payoutRunner.run(new ArrayList<>(topCache.top(10)), now)) {
-                        // No ranking to pay from yet: pay as soon as the first recalculation ends.
                         final java.util.concurrent.atomic.AtomicBoolean owed =
                             new java.util.concurrent.atomic.AtomicBoolean(true);
                         recalcRunner.onFinish((id, finishedAt, top) -> {
@@ -325,10 +314,8 @@ public class FTopForgePlugin extends JavaPlugin {
             }
         }
 
-        // --- Holograms wiring ---
         bootstrapHolograms();
 
-        // --- Discord wiring ---
         if (cfg.getBoolean("discord.enabled", false)) {
             String webhookUrl = cfg.getString("discord.webhook-url", "");
             if (webhookUrl != null && !webhookUrl.trim().isEmpty()) {
@@ -354,8 +341,6 @@ public class FTopForgePlugin extends JavaPlugin {
 
                     final TopCache tc = this.topCache;
                     recalcRunner.onFinish((id, finishedAt, top) -> {
-                        // prev-worth lookup against current top (delta=0 first time since no prior snapshot in memory).
-                        // For now we pass hasPrev=false; richer history-aware delta is a follow-up.
                         List<EmbedBuilder.TopRow> rows = new ArrayList<>();
                         List<FactionSnapshot> currentTop10 = tc.top(10);
                         for (int i = 0; i < currentTop10.size(); i++) {
@@ -365,7 +350,6 @@ public class FTopForgePlugin extends JavaPlugin {
                         String currTop1 = currentTop10.isEmpty() ? null : currentTop10.get(0).factionId();
                         List<String> currTop10Ids = new ArrayList<>();
                         for (FactionSnapshot s : currentTop10) currTop10Ids.add(s.factionId());
-                        // Dispatch on async thread to avoid blocking server tick on HTTP.
                         final String prevT1 = tc.previousTop1Id();
                         final List<String> prevT10 = tc.previousTop10Ids();
                         Bukkit.getScheduler().runTaskAsynchronously(this, () -> {
@@ -409,7 +393,6 @@ public class FTopForgePlugin extends JavaPlugin {
             }
         }
 
-        // --- PAPI wiring (lazy load to avoid hard dep) ---
         if (cfg.getBoolean("papi.enabled", true) && Bukkit.getPluginManager().isPluginEnabled("PlaceholderAPI")) {
             try {
                 final TopCache tc = this.topCache;
@@ -441,8 +424,6 @@ public class FTopForgePlugin extends JavaPlugin {
                 java.util.function.Function<UUID, String> playerFactionResolver = fh::factionIdOf;
                 PlaceholderResolver resolver = new PlaceholderResolver(
                     topSupplier, nextRecalcSecs, lastRecalcAgo, playerFactionResolver);
-                // Lazy-instantiate the expansion via reflection so the class doesn't need to load
-                // unless PAPI is actually present.
                 Class<?> cls = Class.forName("com.ttsstudio.ftopforge.papi.FtopForgePlaceholders");
                 Object expansion = cls.getConstructor(PlaceholderResolver.class, String.class)
                     .newInstance(resolver, getDescription().getVersion());
@@ -454,7 +435,6 @@ public class FTopForgePlugin extends JavaPlugin {
             }
         }
 
-        // --- bStats wiring ---
         if (cfg.getBoolean("bstats.enabled", true)) {
             try {
                 new BStatsHook().enable(this,
@@ -468,7 +448,6 @@ public class FTopForgePlugin extends JavaPlugin {
             }
         }
 
-        // --- Banner with dynamic modules ---
         Banner.print(this, storageType, DynamicBanner.modulesLine(runtimeState));
 
         String guiFlag = cfg.getString("gui.use-gui-on-ftop", "auto");
@@ -552,7 +531,6 @@ public class FTopForgePlugin extends JavaPlugin {
                 cfg.getBoolean("options.include-item-worth-in-total-worth", true));
     }
 
-    /** Re-reads items.yml and the Blocks prices; used from the next recalculation. */
     public void reloadPrices() {
         if (engine == null) return;
         engine.setChunkValuator(loadValuator(getConfig()));
@@ -565,7 +543,6 @@ public class FTopForgePlugin extends JavaPlugin {
         this.messages = MessagesLoader.load(this, lang);
     }
 
-    // Getters used by FTopForgeCommand
     public Messages messages() { return messages; }
     public TopCache topCache() { return topCache; }
     public FactionsUUIDHook factionsHook() { return factionsHook; }
@@ -583,7 +560,6 @@ public class FTopForgePlugin extends JavaPlugin {
 
     public HologramService holograms() { return hologramService; }
 
-    /** Bootstrap the holograms module from current config. Idempotent: safe to call after shutdownHolograms. */
     public void bootstrapHolograms() {
         org.bukkit.configuration.file.FileConfiguration cfg = getConfig();
         if (!cfg.getBoolean("holograms.enabled", true)) {
@@ -640,7 +616,6 @@ public class FTopForgePlugin extends JavaPlugin {
         }
     }
 
-    /** Stop the hologram service and null the field. Idempotent. */
     public void shutdownHolograms() {
         if (hologramService != null) {
             try { hologramService.stop(); } catch (Throwable ignored) {}

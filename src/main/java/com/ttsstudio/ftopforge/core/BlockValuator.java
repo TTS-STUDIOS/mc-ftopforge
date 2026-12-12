@@ -10,7 +10,7 @@ import java.util.Map;
 public class BlockValuator {
 
     private final ItemPrices prices;
-    private final Map<String, Long> configBlocks; // from config.yml#Blocks (Beacon/Hopper/etc.)
+    private final Map<String, Long> configBlocks;
 
     public BlockValuator(ItemPrices prices, ConfigurationSection configBlocksSection) {
         this.prices = prices;
@@ -23,12 +23,10 @@ public class BlockValuator {
         }
     }
 
-    /** Returns the price for this block (0 if not in any value map). */
     public long valueOf(Block b) {
         return b == null ? 0L : valueOf(b.getType());
     }
 
-    /** Price of one block of this material; config.yml#Blocks wins over items.yml#Blocks. */
     public long valueOf(Material m) {
         if (m == null || m == Material.AIR) return 0L;
         Long cv = configBlocks.get(m.name());

@@ -10,7 +10,6 @@ import static org.junit.jupiter.api.Assertions.*;
 class TopCacheTest {
 
     private FactionSnapshot snap(String id, long total) {
-        // Use the Builder, splitting `total` arbitrarily across slots
         return FactionSnapshot.builder(id, id + "_name")
                 .leader("uuid-" + id, "leader-" + id)
                 .addChunksValue(total)
@@ -42,7 +41,7 @@ class TopCacheTest {
         cache.rebuild(Arrays.asList(snap("a", 100), snap("b", 300)));
         assertEquals(1, cache.rankOf("b"));
         assertEquals(2, cache.rankOf("a"));
-        assertEquals(0, cache.rankOf("c")); // not present
+        assertEquals(0, cache.rankOf("c"));
     }
 
     @Test
@@ -61,12 +60,12 @@ class TopCacheTest {
         for (int i = 0; i < 50; i++) {
             snaps.add(FactionSnapshot.builder("id-" + i, "name-" + i)
                     .leader("uuid-" + i, "leader-" + i)
-                    .addChunksValue(1000 - i)  // descending value
+                    .addChunksValue(1000 - i)
                     .build());
         }
         tc.rebuild(snaps);
         List<FactionSnapshot> page2 = tc.topRange(45, 90);
-        assertEquals(5, page2.size()); // 50 total - 45 = 5
+        assertEquals(5, page2.size());
         assertEquals("name-45", page2.get(0).factionName());
     }
 
@@ -108,7 +107,7 @@ class TopCacheTest {
         snaps.add(FactionSnapshot.builder("b", "B").addChunksValue(300).build());
         tc.rebuild(snaps);
         AvgBreakdown avg = tc.averagesTop10();
-        assertEquals(200, avg.chunks); // (100+300)/2
+        assertEquals(200, avg.chunks);
     }
 
     @Test

@@ -13,7 +13,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class ForensicsBatchWriterTest {
 
-    /** In-memory ForensicsDao stub that records every batch insert. */
     private static final class RecordingDao extends ForensicsDao {
         final List<ForensicsEvent> inserted = new ArrayList<>();
         RecordingDao() { super((DataSource) null); }
@@ -56,7 +55,6 @@ class ForensicsBatchWriterTest {
         assertEquals(5, w.queueSize());
         w.tryFlush();
         assertEquals(5, dao.inserted.size());
-        // oldest 5 (ts 0..4) discarded → remaining ts 5..9
         for (int i = 0; i < 5; i++) {
             assertEquals(i + 5L, dao.inserted.get(i).ts);
         }

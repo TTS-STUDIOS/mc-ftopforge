@@ -10,9 +10,9 @@ import java.util.Map;
 
 public class ItemPrices {
 
-    private final Map<String, Long> items;     // key: ITEM_NAME or COMPOUND_KEY
-    private final Map<String, Long> spawners;  // key: MOB_NAME uppercase
-    private final Map<String, Long> blocks;    // key: MATERIAL_NAME uppercase
+    private final Map<String, Long> items;
+    private final Map<String, Long> spawners;
+    private final Map<String, Long> blocks;
     private final long godApple;
     private final long enderDragonEgg;
 
@@ -31,7 +31,6 @@ public class ItemPrices {
         FileConfiguration y = YamlConfiguration.loadConfiguration(f);
 
         Map<String, Long> items = new HashMap<>();
-        // Diamond/Iron/Gold blocks of items map: KEY = "<METAL>_<PIECE>" (e.g. DIAMOND_SWORD, IRON_HELMET)
         for (String metal : new String[]{"Diamond", "Iron", "Gold"}) {
             if (!y.isConfigurationSection(metal)) continue;
             for (String piece : y.getConfigurationSection(metal).getKeys(false)) {

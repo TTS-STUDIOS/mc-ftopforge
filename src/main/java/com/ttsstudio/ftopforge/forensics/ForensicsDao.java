@@ -10,12 +10,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-/**
- * DAO for the {@code ftf_forensics} table.
- * Inserts are batched via {@link #insertBatch(List)}; queries are paginated
- * via {@link #queryByFaction(String, ForensicsEvent.Action, boolean, int, int)};
- * retention is handled by {@link #deleteOlderThan(long)}.
- */
 public class ForensicsDao {
 
     private final DataSource ds;
@@ -61,15 +55,6 @@ public class ForensicsDao {
         }
     }
 
-    /**
-     * Query events for a faction's territory, ordered by ts DESC.
-     *
-     * @param factionId    territory faction id (required).
-     * @param actionFilter PLACE or BREAK to filter, or null for both.
-     * @param insiderOnly  when true, only events by members of the faction that owns the land.
-     * @param page         zero-based page index.
-     * @param pageSize     rows per page.
-     */
     public List<ForensicsEvent> queryByFaction(String factionId, ForensicsEvent.Action actionFilter,
                                                boolean insiderOnly, int page, int pageSize) throws SQLException {
         StringBuilder sql = new StringBuilder(

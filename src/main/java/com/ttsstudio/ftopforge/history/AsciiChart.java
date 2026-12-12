@@ -18,10 +18,8 @@ public final class AsciiChart {
             out.add("&7No history to show for &b" + factionName + "&7.");
             return out;
         }
-        // Header
         out.add("&6&l=== " + factionName + " — últimas " + weeks + " semanas ===");
 
-        // Series may arrive ORDERED BY finished_at DESC (from listFor). Build chronological asc.
         List<HistoryPoint> asc = new ArrayList<>(points);
         Collections.reverse(asc);
 
@@ -43,7 +41,6 @@ public final class AsciiChart {
             }
         }
 
-        // Compute Y range
         long yMin = Long.MAX_VALUE, yMax = Long.MIN_VALUE;
         for (int i = 0; i < COLS; i++) {
             if (hasData[i]) {
@@ -54,7 +51,6 @@ public final class AsciiChart {
         if (yMin == Long.MAX_VALUE) { yMin = 0L; yMax = 1L; }
         if (yMin == yMax) { yMax = yMin + 1L; }
 
-        // Render rows top-to-bottom
         for (int r = 0; r < ROWS; r++) {
             double rowFrac = 1.0 - ((double) r / (ROWS - 1));
             long rowVal = yMin + (long) (rowFrac * (yMax - yMin));
@@ -68,10 +64,8 @@ public final class AsciiChart {
             out.add(sb.toString());
         }
 
-        // X axis baseline
         out.add("&7        ┴─────────────────");
 
-        // Footer
         long first = 0L, last = 0L;
         for (int i = 0; i < COLS; i++) if (hasData[i]) { first = bucketed[i]; break; }
         for (int i = COLS - 1; i >= 0; i--) if (hasData[i]) { last = bucketed[i]; break; }

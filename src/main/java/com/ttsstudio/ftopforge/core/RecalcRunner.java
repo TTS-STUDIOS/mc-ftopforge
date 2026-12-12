@@ -11,7 +11,6 @@ import java.util.List;
 
 public class RecalcRunner {
 
-    /** Callback invocado al final de cada recalc exitoso (en hilo principal). */
     public interface FinishCallback {
         void onFinish(long recalcId, long finishedAt, java.util.List<FactionSnapshot> orderedTop);
     }
@@ -23,12 +22,11 @@ public class RecalcRunner {
     private final TopCache cache;
     private final boolean broadcastStart, broadcastFinish;
     private final String startMsg, finishMsgTemplate;
-    private final long recalcDelayMs; // interval between recalcs in ms
+    private final long recalcDelayMs;
 
     private final java.util.List<FinishCallback> finishCallbacks =
         new java.util.concurrent.CopyOnWriteArrayList<>();
 
-    // State for GUI polling
     private volatile boolean running = false;
     private volatile long lastFinishedMs = 0L;
 
@@ -53,30 +51,20 @@ public class RecalcRunner {
         this.recalcDelayMs = recalcDelaySeconds * 1000L;
     }
 
-    // --- GUI-facing state getters ---
-
-    /** True while a recalc is currently in progress. */
     public boolean isRunning() { return running; }
 
-    /** System.currentTimeMillis() when the last recalc completed, or 0 if never. */
     public long lastFinishedAt() { return lastFinishedMs; }
 
-    /** Estimated time when the next recalc will run.
-     *  Returns lastFinishedMs + delay, or 0 if a recalc has never completed. */
     public long nextScheduledAt() {
         if (lastFinishedMs <= 0) return 0L;
         return lastFinishedMs + recalcDelayMs;
     }
 
-    /** Registra un callback que se invocará tras cada recalc exitoso (en hilo principal). */
     public void onFinish(FinishCallback cb) {
         if (cb != null) finishCallbacks.add(cb);
     }
 
-    /** Returns false if a recalc is already running (caller should warn). */
     public boolean trigger() {
-        // Frozen while rewards are paid: asking first keeps a row and a broadcast
-        // from being written for a recalculation that will not run.
         if (engine.isRunning() || engine.isFrozen()) return false;
 
         running = true;
@@ -93,7 +81,6 @@ public class RecalcRunner {
         if (broadcastStart && startMsg != null) Bukkit.broadcastMessage(startMsg);
 
         boolean ok = engine.tryStart(snapshots -> {
-            // back on main thread (BukkitScheduler.runTaskTimer is sync)
             try {
                 for (FactionSnapshot s : snapshots) snapshotDao.upsert(s, recalcId);
             } catch (SQLException e) {
@@ -123,7 +110,6 @@ public class RecalcRunner {
         return ok;
     }
 
-    /** Puts the ranking saved by the last finished recalculation back after a restart. */
     public int restoreOnEnable() {
         try {
             java.util.List<FactionSnapshot> saved = snapshotDao.loadLatest();

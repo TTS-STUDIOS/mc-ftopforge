@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
-/** Factions left out of the top by tag (case-insensitive), e.g. staff or event factions. */
 public final class FactionFilter {
 
     public static final FactionFilter NONE = new FactionFilter(Collections.emptyList());

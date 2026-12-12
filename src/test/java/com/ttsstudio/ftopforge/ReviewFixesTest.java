@@ -30,7 +30,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** One test per defect of the 5 October 2026 code review. */
 class ReviewFixesTest {
 
     private HikariDataSource ds;

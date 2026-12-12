@@ -15,14 +15,11 @@ public class ItemValuator {
         this.prices = prices;
     }
 
-    /** Returns the total value of items inside this block (chest, hopper, dispenser, dropper). 0 for non-containers. */
     public long valueOfContents(Block b) {
         if (b == null) return 0L;
         BlockState st;
         try { st = b.getState(); } catch (Exception e) { return 0L; }
         if (!(st instanceof InventoryHolder)) return 0L;
-        // Each half of a double chest is its own tile entity, and getInventory()
-        // answers with both halves: the whole chest was counted twice.
         Inventory inv = st instanceof org.bukkit.block.Chest
             ? ((org.bukkit.block.Chest) st).getBlockInventory()
             : ((InventoryHolder) st).getInventory();

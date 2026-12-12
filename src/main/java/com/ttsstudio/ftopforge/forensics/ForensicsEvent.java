@@ -2,11 +2,6 @@ package com.ttsstudio.ftopforge.forensics;
 
 import java.util.UUID;
 
-/**
- * Immutable value object representing a single forensics row.
- * Fields are intentionally public final — this is a wire-level VO used by the
- * batch writer and DAO, not a behavioural type.
- */
 public final class ForensicsEvent {
 
     public enum Action { PLACE, BREAK }
@@ -22,7 +17,6 @@ public final class ForensicsEvent {
     public final int z;
     public final int chunkX;
     public final int chunkZ;
-    /** Nullable: null means the chunk had no faction owner at the time the event was recorded. */
     public final String territoryFactionId;
     public final boolean isMember;
 

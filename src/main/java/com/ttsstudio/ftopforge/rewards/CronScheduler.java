@@ -11,7 +11,6 @@ public final class CronScheduler {
         return TimeZone.getTimeZone(configValue);
     }
 
-    /** dayOfWeek = Calendar.MONDAY..SUNDAY (1=Sunday..7=Saturday in Calendar API). */
     public static long nextRunAt(int dayOfWeek, int hour, int minute, TimeZone tz, long fromMs) {
         Calendar c = Calendar.getInstance(tz);
         c.setTimeInMillis(fromMs);

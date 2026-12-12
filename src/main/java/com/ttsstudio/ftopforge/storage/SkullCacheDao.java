@@ -32,8 +32,6 @@ public class SkullCacheDao {
     }
 
     public void put(UUID uuid, String textureValue, long fetchedAt) throws SQLException {
-        // Portable upsert via DELETE + INSERT inside a transaction
-        // (sqlite supports ON CONFLICT but MySQL syntax differs — single-writer pool makes this safe).
         String del = "DELETE FROM ftf_skull_cache WHERE uuid = ?";
         String ins = "INSERT INTO ftf_skull_cache (uuid, profile_property_value, fetched_at) VALUES (?, ?, ?)";
         try (Connection c = repo.connection()) {

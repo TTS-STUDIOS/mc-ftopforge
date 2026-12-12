@@ -24,14 +24,9 @@ public class ChunkValuator {
         this.includeItems = includeItems;
     }
 
-    /**
-     * Scan priced blocks over the whole chunk, then spawners and containers from its tile entities.
-     * The chunk MUST be loaded by the caller before invoking this method.
-     */
     public void scan(Chunk chunk, FactionSnapshot.Builder snapshot) {
         if (chunk == null || !chunk.isLoaded()) return;
 
-        // Tile entities carry spawner and container value.
         BlockState[] tiles;
         try {
             tiles = chunk.getTileEntities();
@@ -39,8 +34,6 @@ public class ChunkValuator {
             return;
         }
 
-        // Priced blocks are counted over the whole chunk: most of them (diamond blocks, obsidian...)
-        // are not tile entities. The tile loop below only falls back to them if the snapshot fails.
         boolean blocksDone = false;
         if (includeBlocks) {
             Map<Material, Integer> counts = BlockTally.count(chunk, blockValuator::valueOf);

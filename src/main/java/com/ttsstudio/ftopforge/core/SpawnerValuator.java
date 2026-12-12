@@ -23,7 +23,6 @@ public class SpawnerValuator {
         }
     }
 
-    /** For tracking counts in the snapshot. Returns the mob name or null if not a spawner. */
     public String mobOf(Block b) {
         if (b == null || b.getType() != Material.MOB_SPAWNER) return null;
         try {

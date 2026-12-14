@@ -2,6 +2,11 @@
 
 All notable changes to FTopForge are documented here.
 
+## [1.3.3] — 2026-12-14
+
+### Changed
+- Code cleanup, no functional changes. Config and language files keep their comments.
+
 ## [1.3.2] — 2026-12-08
 
 ### Fixed

@@ -42,7 +42,7 @@ public final class HologramSubcommand {
         boolean wasFirstBackup = !new java.io.File(plugin.getDataFolder(), "config.yml.bak").exists();
         boolean ok = writer.writeLocation(wname, loc.getX(), loc.getY(), loc.getZ());
         if (!ok) {
-            s.sendMessage(msg.get("hologram.config-write-failed"));
+            s.sendMessage(notSaved());
             return;
         }
         if (wasFirstBackup) s.sendMessage(msg.get("hologram.config-backup"));
@@ -76,7 +76,7 @@ public final class HologramSubcommand {
         }
         boolean wasFirstBackup = !new java.io.File(plugin.getDataFolder(), "config.yml.bak").exists();
         boolean ok = writer.writeLocation(wname, x, y, z);
-        if (!ok) { s.sendMessage(msg.get("hologram.config-write-failed")); return; }
+        if (!ok) { s.sendMessage(notSaved()); return; }
         if (wasFirstBackup) s.sendMessage(msg.get("hologram.config-backup"));
         plugin.shutdownHolograms();
         plugin.bootstrapHolograms();
@@ -146,7 +146,7 @@ public final class HologramSubcommand {
         }
         boolean wasFirstBackup = !new java.io.File(plugin.getDataFolder(), "config.yml.bak").exists();
         boolean ok = writer.writeEnabled(true);
-        if (!ok) { s.sendMessage(msg.get("hologram.config-write-failed")); return; }
+        if (!ok) { s.sendMessage(notSaved()); return; }
         if (wasFirstBackup) s.sendMessage(msg.get("hologram.config-backup"));
         plugin.shutdownHolograms();
         plugin.bootstrapHolograms();
@@ -164,7 +164,7 @@ public final class HologramSubcommand {
         }
         boolean wasFirstBackup = !new java.io.File(plugin.getDataFolder(), "config.yml.bak").exists();
         boolean ok = writer.writeEnabled(false);
-        if (!ok) { s.sendMessage(msg.get("hologram.config-write-failed")); return; }
+        if (!ok) { s.sendMessage(notSaved()); return; }
         if (wasFirstBackup) s.sendMessage(msg.get("hologram.config-backup"));
         plugin.shutdownHolograms();
         s.sendMessage(msg.get("hologram.disable-success"));
@@ -177,5 +177,10 @@ public final class HologramSubcommand {
         }
         svc.forceRefresh();
         s.sendMessage(msg.get("hologram.refresh-success"));
+    }
+
+    private String notSaved() {
+        String line = writer.brokenLine();
+        return line == null ? msg.get("hologram.config-write-failed") : msg.get("errors.config-broken", "line", line);
     }
 }

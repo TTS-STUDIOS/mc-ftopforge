@@ -2,6 +2,11 @@
 
 All notable changes to FTopForge are documented here.
 
+## [1.3.4] — 2026-12-22
+
+### Fixed
+- **A mistake in `config.yml` never wipes it.** `/ftopforge hologram set|move|enable|disable` and `/ftopforge reload` refuse to write a file they cannot read and say the line of the mistake; hand edits not reloaded yet and your comments are kept.
+
 ## [1.3.3] — 2026-12-14
 
 ### Changed

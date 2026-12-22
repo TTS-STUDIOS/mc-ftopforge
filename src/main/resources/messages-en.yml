@@ -26,6 +26,7 @@ errors:
   recalc-in-progress: '%prefix%&7Recalculation in progress, please wait'
   must-be-player: '&cOnly players can use this command'
   not-enough-args: '&cUsage: &f%usage%'
+  config-broken: '&cconfig.yml has a mistake near line &f%line%&c. Nothing was changed: fix it and run &f/ftopforge reload&c.'
 
 holograms:
   disabled-no-engine: '&7[FTopForge] holograms enabled but no supported engine found; module disabled.'

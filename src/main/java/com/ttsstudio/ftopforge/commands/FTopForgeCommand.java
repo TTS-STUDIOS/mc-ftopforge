@@ -77,6 +77,8 @@ public class FTopForgeCommand implements CommandExecutor {
                 return true;
             case "reload":
                 if (!sender.hasPermission("ftopforge.admin")) { sender.sendMessage(msg.get("errors.no-permission")); return true; }
+                String broken = com.ttsstudio.ftopforge.config.ConfigEdit.brokenLine(plugin);
+                if (broken != null) { sender.sendMessage(msg.get("errors.config-broken", "line", broken)); return true; }
                 plugin.reloadConfig();
                 plugin.reloadPrices();
                 plugin.reloadMessages();

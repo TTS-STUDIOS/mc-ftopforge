@@ -1,7 +1,8 @@
 package com.ttsstudio.ftopforge.commands.hologram;
 
+import com.ttsstudio.ftopforge.config.ConfigEdit;
+import java.util.function.Consumer;
 import org.bukkit.configuration.file.FileConfiguration;
-import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
 import java.io.IOException;
@@ -26,21 +27,21 @@ public final class HologramConfigWriter {
         this.dataFolder = dataFolder;
     }
 
+    public String brokenLine() {
+        return ConfigEdit.brokenLine(cfgFile);
+    }
+
     public synchronized boolean writeLocation(String world, double x, double y, double z) {
-        ensureBackup();
-        FileConfiguration cfg = source.get();
-        cfg.set("holograms.location.world", world);
-        cfg.set("holograms.location.x", x);
-        cfg.set("holograms.location.y", y);
-        cfg.set("holograms.location.z", z);
-        return save(cfg);
+        return save(cfg -> {
+            cfg.set("holograms.location.world", world);
+            cfg.set("holograms.location.x", x);
+            cfg.set("holograms.location.y", y);
+            cfg.set("holograms.location.z", z);
+        });
     }
 
     public synchronized boolean writeEnabled(boolean enabled) {
-        ensureBackup();
-        FileConfiguration cfg = source.get();
-        cfg.set("holograms.enabled", enabled);
-        return save(cfg);
+        return save(cfg -> cfg.set("holograms.enabled", enabled));
     }
 
     public synchronized boolean backupCreatedThisCall() {
@@ -63,16 +64,11 @@ public final class HologramConfigWriter {
         }
     }
 
-    private boolean save(FileConfiguration cfg) {
-        try {
-            if (cfg instanceof YamlConfiguration) {
-                ((YamlConfiguration) cfg).save(cfgFile);
-            } else {
-                cfg.save(cfgFile);
-            }
-            return true;
-        } catch (IOException e) {
-            return false;
-        }
+    private boolean save(Consumer<FileConfiguration> change) {
+        if (brokenLine() != null) return false;
+        ensureBackup();
+        if (!ConfigEdit.edit(cfgFile, change).ok()) return false;
+        change.accept(source.get());
+        return true;
     }
 }

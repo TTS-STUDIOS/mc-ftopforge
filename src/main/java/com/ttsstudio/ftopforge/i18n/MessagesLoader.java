@@ -43,6 +43,20 @@ public class MessagesLoader {
         } else {
             return new java.util.HashMap<>();
         }
-        return yaml.getValues(true);
+        Map<String, Object> merged = bundled(plugin, fileName);
+        merged.putAll(yaml.getValues(true));
+        return merged;
+    }
+
+    private static Map<String, Object> bundled(JavaPlugin plugin, String fileName) {
+        Map<String, Object> values = new java.util.HashMap<>();
+        try (InputStream in = plugin.getResource(fileName)) {
+            if (in == null) return values;
+            YamlConfiguration jar = YamlConfiguration.loadConfiguration(new InputStreamReader(in, StandardCharsets.UTF_8));
+            values.putAll(jar.getValues(true));
+        } catch (IOException ignored) {
+            return values;
+        }
+        return values;
     }
 }

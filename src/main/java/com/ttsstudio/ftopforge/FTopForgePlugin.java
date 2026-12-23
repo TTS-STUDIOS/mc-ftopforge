@@ -1,5 +1,6 @@
 package com.ttsstudio.ftopforge;
 
+import com.ttsstudio.ftopforge.config.LastGoodConfig;
 import com.ttsstudio.ftopforge.commands.FTopCommand;
 import com.ttsstudio.ftopforge.commands.FTopForgeCommand;
 import com.ttsstudio.ftopforge.core.BalanceAggregator;
@@ -70,6 +71,7 @@ import java.util.logging.Level;
 
 public class FTopForgePlugin extends JavaPlugin {
 
+    private volatile FileConfiguration lastGood;
     private Messages messages;
     private FactionsUUIDHook factionsHook;
     private VaultHook vaultHook;
@@ -102,7 +104,29 @@ public class FTopForgePlugin extends JavaPlugin {
     private volatile long lastRecalcDurationMs = 0L;
 
     @Override
+    public FileConfiguration getConfig() {
+        FileConfiguration loaded = super.getConfig();
+        FileConfiguration kept = lastGood;
+        return kept != null ? kept : loaded;
+    }
+
+    @Override
+    public void reloadConfig() {
+        super.reloadConfig();
+        lastGood = null;
+        lastGood = LastGoodConfig.check(getDataFolder(), super.getConfig().getDefaults(), getLogger()::warning);
+    }
+
+    @Override
     public void onEnable() {
+        String mistake = LastGoodConfig.lockedAt(getDataFolder());
+        if (mistake != null) {
+            getLogger().severe("config.yml has a mistake near line " + mistake + " and there is no earlier copy to use."
+                + " The plugin stays off so it does not run with factory settings or another database."
+                + " Fix the file and restart the server.");
+            Bukkit.getPluginManager().disablePlugin(this);
+            return;
+        }
         saveDefaultConfig();
         saveResource("items.yml", false);
         saveResource("messages-es.yml", false);

@@ -2,6 +2,11 @@
 
 All notable changes to FTopForge are documented here.
 
+## [1.3.5] — 2026-12-23
+
+### Fixed
+- A mistake in `config.yml` no longer starts the plugin on factory settings, nor a server using MySQL on an empty local database. It keeps running with the last settings that worked, saved in `backups/config-last-good.yml`, and the console says which line to fix. If there is no earlier copy, the plugin stays off until the file is fixed.
+
 ## [1.3.4] — 2026-12-22
 
 ### Fixed

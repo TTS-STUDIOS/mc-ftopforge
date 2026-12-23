@@ -164,7 +164,7 @@ public final class ConfigEdit {
         return wanted.saveToString();
     }
 
-    private static void write(File file, String text) throws IOException {
+    static void write(File file, String text) throws IOException {
         Path target = file.toPath();
         if (Files.exists(target)) target = target.toRealPath();
         else if (target.getParent() != null) Files.createDirectories(target.getParent());

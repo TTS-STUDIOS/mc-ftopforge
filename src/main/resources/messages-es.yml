@@ -100,7 +100,7 @@ gui:
       lore_snapshot: '&8Snapshot: %relative_time%'
     cat:
       chunks:
-        name: '&eChunks reclamados'
+        name: '&eTerrenos reclamados'
       spawners:
         name: '&eSpawners'
       items:

@@ -2,6 +2,11 @@
 
 All notable changes to FTopForge are documented here.
 
+## [Unreleased]
+
+### Changed
+- Spanish: "Terrenos reclamados" instead of "Chunks reclamados".
+
 ## [1.3.5] — 2026-12-23
 
 ### Fixed

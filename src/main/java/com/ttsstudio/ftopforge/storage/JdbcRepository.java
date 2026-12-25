@@ -1,5 +1,10 @@
 package com.ttsstudio.ftopforge.storage;
 
+import com.ttsstudio.sdk.db.DbLine;
+import com.zaxxer.hikari.HikariPoolMXBean;
+import org.bukkit.Bukkit;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.logging.Level;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import org.bukkit.configuration.ConfigurationSection;
@@ -15,6 +20,8 @@ public class JdbcRepository {
 
     private final HikariDataSource ds;
     private final Dialect dialect;
+    private DbLine line;
+    private static final long WATCH_MS = 2_000L;
 
     public JdbcRepository(HikariDataSource ds, Dialect dialect) {
         this.ds = ds;
@@ -22,11 +29,33 @@ public class JdbcRepository {
     }
 
     public Connection connection() throws SQLException {
-        return ds.getConnection();
+        return line == null ? ds.getConnection() : line.connection();
     }
 
     public DataSource getDataSource() {
-        return ds;
+        return line == null ? ds : new WatchedDataSource(this);
+    }
+
+    public boolean down() {
+        return line != null && line.down();
+    }
+
+    public void later(String what, Runnable write) {
+        if (line == null || !line.later(what, write)) write.run();
+    }
+
+    private void watch(final JavaPlugin plugin) {
+        final AtomicBoolean playing = new AtomicBoolean();
+        Bukkit.getScheduler().runTaskLater(plugin, () -> playing.set(true), 1L);
+        line = new DbLine("FTopForge", new DbLine.Source() {
+            public Connection open() throws SQLException { return ds.getConnection(); }
+
+            public boolean busy() {
+                HikariPoolMXBean pool = ds.getHikariPoolMXBean();
+                return pool != null && pool.getActiveConnections() >= ds.getMaximumPoolSize();
+            }
+        }, WATCH_MS, () -> playing.get() && plugin.isEnabled() && Bukkit.isPrimaryThread(), plugin.getLogger()::warning,
+            (what, error) -> plugin.getLogger().log(Level.WARNING, "Storage: " + what, error));
     }
 
     public Dialect dialect() {
@@ -34,6 +63,7 @@ public class JdbcRepository {
     }
 
     public void shutdown() {
+        if (line != null) line.close(10_000L);
         if (!ds.isClosed()) ds.close();
     }
 
@@ -59,10 +89,14 @@ public class JdbcRepository {
             cfg.setUsername(my.getString("user"));
             cfg.setPassword(my.getString("password", ""));
             cfg.setMaximumPoolSize(5);
+            cfg.setConnectionTimeout(DbLine.CONNECT_MS);
+            cfg.setValidationTimeout(DbLine.VALIDATE_MS);
+            cfg.setInitializationFailTimeout(10_000L);
         }
         HikariDataSource ds = new HikariDataSource(cfg);
         JdbcRepository repo = new JdbcRepository(ds, dialect);
         repo.bootstrapSchema();
+        if (dialect == Dialect.MYSQL) repo.watch(plugin);
         return repo;
     }
 

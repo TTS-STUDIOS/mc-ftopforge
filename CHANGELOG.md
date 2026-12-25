@@ -7,6 +7,12 @@ All notable changes to FTopForge are documented here.
 ### Changed
 - Spanish: "Terrenos reclamados" instead of "Chunks reclamados".
 
+### Fixed
+- With MySQL down, a recalculation, `/ftopforge history` or a ranking menu could freeze the server for thirty seconds at a time. Now it is one second and a half at most, once.
+- A ranking counted while the database is down is still shown. It used to be refused with "already in progress".
+- The weekly payout waits for the database and is tried again every minute. It used to be skipped until the next restart.
+- Forensics events are kept until they can be saved.
+
 ## [1.3.5] — 2026-12-23
 
 ### Fixed

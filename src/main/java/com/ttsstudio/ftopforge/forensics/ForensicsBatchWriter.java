@@ -1,5 +1,6 @@
 package com.ttsstudio.ftopforge.forensics;
 
+import com.ttsstudio.sdk.db.DbLine;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
@@ -46,6 +47,10 @@ public final class ForensicsBatchWriter {
         try {
             dao.insertBatch(batch);
         } catch (SQLException ex) {
+            if (DbLine.lost(ex)) {
+                for (int i = batch.size() - 1; i >= 0; i--) queue.offerFirst(batch.get(i));
+                return;
+            }
             log.log(Level.WARNING, "forensics flush failed; events lost", ex);
         }
     }

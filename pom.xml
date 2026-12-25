@@ -6,7 +6,7 @@
 
   <groupId>com.ttsstudio</groupId>
   <artifactId>ftopforge</artifactId>
-  <version>1.3.5</version>
+  <version>1.3.6</version>
   <packaging>jar</packaging>
 
   <name>FTopForge</name>
@@ -118,6 +118,19 @@
       <version>3.42.0.0</version>
     </dependency>
 
+    <!-- Only the shared database classes of the SDK (Java 8, no dependencies) -->
+    <dependency>
+      <groupId>com.ttsstudio</groupId>
+      <artifactId>tts-sdk</artifactId>
+      <version>0.26.7</version>
+      <exclusions>
+        <exclusion>
+          <groupId>*</groupId>
+          <artifactId>*</artifactId>
+        </exclusion>
+      </exclusions>
+    </dependency>
+
     <!-- bStats (shaded + relocated) -->
     <dependency>
       <groupId>org.bstats</groupId>
@@ -193,9 +206,21 @@
                   <pattern>org.bstats</pattern>
                   <shadedPattern>com.ttsstudio.ftopforge.libs.bstats</shadedPattern>
                 </relocation>
+                <relocation>
+                  <pattern>com.ttsstudio.sdk</pattern>
+                  <shadedPattern>com.ttsstudio.ftopforge.libs.ttssdk</shadedPattern>
+                </relocation>
                 <!-- DO NOT relocate org.sqlite - native libs hardcode the package -->
               </relocations>
               <filters>
+                <filter>
+                  <artifact>com.ttsstudio:tts-sdk</artifact>
+                  <includes>
+                    <include>com/ttsstudio/sdk/db/**</include>
+                    <include>com/ttsstudio/sdk/scheduler/**</include>
+                    <include>com/ttsstudio/sdk/compat/PluginLog.class</include>
+                  </includes>
+                </filter>
                 <filter>
                   <artifact>*:*</artifact>
                   <excludes>

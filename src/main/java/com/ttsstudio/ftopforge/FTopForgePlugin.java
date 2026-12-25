@@ -178,6 +178,7 @@ public class FTopForgePlugin extends JavaPlugin {
                 messages.get("calculation.finished"),
                 delaySeconds);
 
+        recalcRunner.saver(repo::later);
         recalcRunner.recoverStaleOnEnable();
         int restored = recalcRunner.restoreOnEnable();
         if (restored > 0) getLogger().info("Ranking restored from the last recalculation: " + restored + " factions.");
@@ -224,7 +225,7 @@ public class FTopForgePlugin extends JavaPlugin {
                 this.historyDao = new HistoryDao(repo.getDataSource());
                 int retentionDays = cfg.getInt("history.retention-days", 90);
                 boolean cleanup = cfg.getBoolean("history.cleanup-on-recalc", true);
-                HistoryService historyService = new HistoryService(this, historyDao, retentionDays, cleanup);
+                HistoryService historyService = new HistoryService(this, historyDao, retentionDays, cleanup).saver(repo::later);
                 recalcRunner.onFinish(historyService::onRecalcFinished);
                 File exportsDir = new File(getDataFolder(), "exports");
                 this.csvExporter = new CsvExporter(repo.getDataSource(), exportsDir);
@@ -257,12 +258,14 @@ public class FTopForgePlugin extends JavaPlugin {
                 int retentionDays = cfg.getInt("forensics.retention-days", 30);
                 recalcRunner.onFinish((id, finishedAt, top) -> {
                     long cutoff = finishedAt - (long) retentionDays * 86_400_000L;
-                    try {
-                        int deleted = forensicsDao.deleteOlderThan(cutoff);
-                        if (deleted > 0) getLogger().fine("[forensics] retention: deleted " + deleted + " old rows");
-                    } catch (SQLException e) {
-                        getLogger().log(Level.WARNING, "[forensics] retention delete failed", e);
-                    }
+                    repo.later("forensics retention", () -> {
+                        try {
+                            int deleted = forensicsDao.deleteOlderThan(cutoff);
+                            if (deleted > 0) getLogger().fine("[forensics] retention: deleted " + deleted + " old rows");
+                        } catch (SQLException e) {
+                            if (!com.ttsstudio.sdk.db.DbLine.lost(e)) getLogger().log(Level.WARNING, "[forensics] retention delete failed", e);
+                        }
+                    });
                 });
                 runtimeState.forensicsEnabled = true;
                 getLogger().info("Forensics module ready (whitelist=" + whitelist.size() + " materials, flush " + flushSecs + "s).");
@@ -514,16 +517,23 @@ public class FTopForgePlugin extends JavaPlugin {
         long nextMs = CronScheduler.nextRunAt(payoutDayOfWeek, payoutHour, payoutMinute, payoutTz, fromMs);
         long delayTicks = Math.max(20L, (nextMs - System.currentTimeMillis()) / 50L);
         if (payoutTaskId != -1) Bukkit.getScheduler().cancelTask(payoutTaskId);
-        this.payoutTaskId = Bukkit.getScheduler().runTaskLater(this, () -> {
-            try {
-                if (payoutRunner != null) {
-                    payoutRunner.run(new ArrayList<>(topCache.top(10)), System.currentTimeMillis());
-                }
-            } catch (Throwable t) {
-                getLogger().log(Level.WARNING, "[payout] tick failed", t);
+        this.payoutTaskId = Bukkit.getScheduler().runTaskLater(this, this::payOut, delayTicks).getTaskId();
+    }
+
+    private void payOut() {
+        if (repo.down()) {
+            getLogger().warning("[payout] the database does not answer: the payout waits and is tried again every minute");
+            this.payoutTaskId = Bukkit.getScheduler().runTaskLater(this, this::payOut, 1200L).getTaskId();
+            return;
+        }
+        try {
+            if (payoutRunner != null) {
+                payoutRunner.run(new ArrayList<>(topCache.top(10)), System.currentTimeMillis());
             }
-            scheduleNextPayout(System.currentTimeMillis());
-        }, delayTicks).getTaskId();
+        } catch (Throwable t) {
+            getLogger().log(Level.WARNING, "[payout] tick failed", t);
+        }
+        scheduleNextPayout(System.currentTimeMillis());
     }
 
     @Override

@@ -1,5 +1,6 @@
 package com.ttsstudio.ftopforge.core;
 
+import com.ttsstudio.sdk.db.DbLine;
 import com.ttsstudio.ftopforge.storage.JdbcRepository;
 import com.ttsstudio.ftopforge.storage.RecalcDao;
 import com.ttsstudio.ftopforge.storage.SnapshotDao;
@@ -64,6 +65,29 @@ public class RecalcRunner {
         if (cb != null) finishCallbacks.add(cb);
     }
 
+    private void save(final java.util.List<FactionSnapshot> snapshots, final long recalcId, final long ms) {
+        saver.accept("ranking " + recalcId, () -> {
+            try {
+                for (FactionSnapshot s : snapshots) snapshotDao.upsert(s, recalcId);
+            } catch (SQLException e) {
+                if (DbLine.lost(e)) throw new IllegalStateException(e);
+                plugin.getLogger().severe("Snapshot persist failed: " + e.getMessage());
+            }
+            try {
+                recalcDao.markFinished(recalcId, ms, snapshots.size());
+            } catch (SQLException e) {
+                if (DbLine.lost(e)) throw new IllegalStateException(e);
+                plugin.getLogger().warning("markFinished failed: " + e.getMessage());
+            }
+        });
+    }
+
+    private java.util.function.BiConsumer<String, Runnable> saver = (what, write) -> write.run();
+
+    public void saver(java.util.function.BiConsumer<String, Runnable> saver) {
+        this.saver = saver;
+    }
+
     public boolean trigger() {
         if (engine.isRunning() || engine.isFrozen()) return false;
 
@@ -73,33 +97,29 @@ public class RecalcRunner {
         try {
             recalcId = recalcDao.startNew();
         } catch (SQLException e) {
-            plugin.getLogger().severe("Could not insert ftf_recalcs row: " + e.getMessage());
-            running = false;
-            return false;
+            if (!DbLine.lost(e)) {
+                plugin.getLogger().severe("Could not insert ftf_recalcs row: " + e.getMessage());
+                running = false;
+                return false;
+            }
+            plugin.getLogger().warning("The database does not answer: this ranking is counted but not saved.");
+            recalcId = -1L;
         }
 
         if (broadcastStart && startMsg != null) Bukkit.broadcastMessage(startMsg);
 
+        final long savedAs = recalcId;
         boolean ok = engine.tryStart(snapshots -> {
-            try {
-                for (FactionSnapshot s : snapshots) snapshotDao.upsert(s, recalcId);
-            } catch (SQLException e) {
-                plugin.getLogger().severe("Snapshot persist failed: " + e.getMessage());
-            }
             cache.rebuild(snapshots);
             long ms = (System.nanoTime() - startedNanos) / 1_000_000L;
-            try {
-                recalcDao.markFinished(recalcId, ms, snapshots.size());
-            } catch (SQLException e) {
-                plugin.getLogger().warning("markFinished failed: " + e.getMessage());
-            }
+            if (savedAs >= 0) save(snapshots, savedAs, ms);
             if (broadcastFinish && finishMsgTemplate != null) {
                 Bukkit.broadcastMessage(finishMsgTemplate.replace("%duration%", String.valueOf(ms / 1000L)));
             }
-            plugin.getLogger().info("[recalc] done id=" + recalcId + " factions=" + snapshots.size() + " ms=" + ms);
+            plugin.getLogger().info("[recalc] done id=" + savedAs + " factions=" + snapshots.size() + " ms=" + ms);
             lastFinishedMs = System.currentTimeMillis();
             for (FinishCallback cb : finishCallbacks) {
-                try { cb.onFinish(recalcId, lastFinishedMs, snapshots); }
+                try { cb.onFinish(savedAs, lastFinishedMs, snapshots); }
                 catch (Throwable t) {
                     plugin.getLogger().log(java.util.logging.Level.WARNING, "[recalc] onFinish callback failed", t);
                 }

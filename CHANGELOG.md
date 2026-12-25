@@ -6,6 +6,7 @@ All notable changes to FTopForge are documented here.
 
 ### Changed
 - Spanish: "Terrenos reclamados" instead of "Chunks reclamados".
+- Spanish: the payout announcement opens with its "¡" and "conquistó" carries its accent.
 
 ### Fixed
 - With MySQL down, a recalculation, `/ftopforge history` or a ranking menu could freeze the server for thirty seconds at a time. Now it is one second and a half at most, once.

@@ -51,7 +51,7 @@ forensics:
 
 rewards:
   next-payout: '&eProximo payout: &6%weekday% %time% &7— en &b%countdown%'
-  payout-broadcast: '&6&l[Tiamat] &e%faction% &7conquisto la semana con &6$%value%&7!'
+  payout-broadcast: '&6&l[Tiamat] &e¡%faction% &7conquistó la semana con &6$%value%&7!'
   catch-up-warn: '&c[FTopForge] catch-up payout tras downtime (last: %last%, missed by %missed%)'
   history-line: '&7#%season% &7| &f%date% &7| top1: &b%faction% &7| premios: &e%payouts%'
   manual-trigger: '&c[FTopForge] payout manual disparado por %admin%'
